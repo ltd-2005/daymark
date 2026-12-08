@@ -2,19 +2,22 @@
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
-import { projects } from '../../data/projects';
+import { projects, showcase } from '../../data/projects';
 import { url } from '../../lib/url';
+import { photoName } from '../../lib/photos';
 
 export function getStaticPaths() {
   return projects.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: projects[(i + 1) % projects.length] } }));
 }
 const { project: p, next } = Astro.props;
 const ratios = ['21/9', '4/5', '4/5', '4/3', '3/4'];
+const s = showcase[p.slug];
+const room = s.before.label.toLowerCase();
 ---
 <Base title={p.title} description={p.summary} page="case">
   <section class="cs-hero" data-cs-hero>
     <div class="cs-hero__media">
-      <Media tone={p.tone} label={`Hero: ${p.images[0].label}, full bleed`} ratio="auto" reveal={false} parallax={false} eager />
+      <Media tone={p.tone} label={`Hero: ${p.images[0].label}, full bleed`} photo={photoName(p.images[0].label)} ratio="auto" reveal={false} parallax={false} eager />
     </div>
     <div class="cs-hero__shade" aria-hidden="true"></div>
     <div class="cs-hero__content wrap" data-page-intro>
@@ -34,10 +37,33 @@ const ratios = ['21/9', '4/5', '4/5', '4/3', '3/4'];
       <p class="cs-intro__text" data-reveal>{p.intro}</p>
     </div>
 
+    <div class="cs-story">
+      <h2 class="h3 cs-story__title" data-split>The story</h2>
+      <div class="cs-story__text">
+        {s.story.map((para) => <p data-reveal>{para}</p>)}
+      </div>
+    </div>
+
     <div class="cs-gallery">
       {p.images.map((img, i) => (
         <Media tone={img.tone} label={img.label} ratio={ratios[i % ratios.length]} />
       ))}
+    </div>
+
+    <div class="cs-history" data-history>
+      <div class="cs-history__head">
+        <h2 class="h2" data-split>Before we arrived</h2>
+        <p class="meta" data-reveal>Built {s.built}, {p.town}</p>
+      </div>
+      <ol class="cs-history__list">
+        <li class="cs-history__rail" aria-hidden="true"><span data-history-fill></span></li>
+        {s.history.map((h, i) => (
+          <li class:list={['cs-history__item', i === s.history.length - 1 && 'is-ours']} data-history-item>
+            <span class="cs-history__year">{h.year}</span>
+            <p>{h.text}</p>
+          </li>
+        ))}
+      </ol>
     </div>
 
     <div class="cs-chapters">
@@ -49,19 +75,30 @@ const ratios = ['21/9', '4/5', '4/5', '4/3', '3/4'];
       ))}
     </div>
 
-    {p.beforeAfter && (
-      <div class="cs-ba">
-        <h2 class="h3" data-split>{p.beforeAfter.label}</h2>
-        <div class="ba" data-ba data-reveal style="--pos:50%">
-          <div class="ba__layer ba__before"><Media tone="granite" label="Before" ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
-          <div class="ba__layer ba__after"><Media tone={p.tone} label="After" ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
-          <span class="ba__tag ba__tag--l">Before</span>
-          <span class="ba__tag ba__tag--r">After</span>
-          <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after" />
-          <span class="ba__handle"><span class="ba__knob"><Icon name="arrows" size={22} /></span></span>
-        </div>
+    <div class="cs-ba">
+      <div class="cs-ba__head">
+        <h2 class="h2" data-split>{s.before.label}, before and <em>after</em></h2>
       </div>
-    )}
+      <div class="ba" data-ba data-reveal style="--pos:50%">
+        <div class="ba__layer ba__before"><Media tone="granite" label={`Before: ${p.title}, ${room}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+        <div class="ba__layer ba__after"><Media tone={p.tone} label={`After: ${p.title}, ${room}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+        <span class="ba__tag ba__tag--l">Before</span>
+        <span class="ba__tag ba__tag--r">After</span>
+        <input class="ba__range" type="range" min="0" max="100" value="50" aria-label={`Compare the ${room} before and after`} />
+        <span class="ba__handle"><span class="ba__knob"><Icon name="arrows" size={22} /></span></span>
+      </div>
+      <div class="cs-ba__notes">
+        <p data-reveal><span class="meta">Before</span>{s.before.was}</p>
+        <p data-reveal><span class="meta">After, {p.year}</span>{s.before.now}</p>
+      </div>
+    </div>
+
+    <div class="cs-style">
+      <p class="meta" data-reveal>The style</p>
+      <h2 class="display cs-style__name" data-split>{s.style.name}</h2>
+      <p class="lede cs-style__line" data-reveal>{s.style.line}</p>
+      <ul class="cs-style__traits" data-reveal>{s.style.traits.map((t) => <li>{t}</li>)}</ul>
+    </div>
 
     <div class="cs-palette">
       <h2 class="h3" data-split>Material palette</h2>

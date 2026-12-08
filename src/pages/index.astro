@@ -3,8 +3,8 @@ import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
-import { featured, projects } from '../data/projects';
-import { services, process, materials, towns, testimonials, posts } from '../data/content';
+import { featured, projects, timeline, showcase } from '../data/projects';
+import { services, process, materials, towns, testimonials, posts, faqs } from '../data/content';
 import { cta, site } from '../data/site';
 import { url } from '../lib/url';
 
@@ -17,7 +17,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <section class="hero" data-hero>
     <div class="hero__stage" data-hero-stage>
       <div class="hero__scale" data-hero-scale>
-        <Media tone="oak" label="Hero: Bayview Saltbox kitchen toward the harbor, 16:9" ratio="auto" class="hero__media" reveal={false} parallax={false} eager />
+        <Media tone="oak" label="Hero: Bayview Saltbox kitchen toward the harbor, 16:9" photo="kitchen-toward-harbor-window" ratio="auto" class="hero__media" reveal={false} parallax={false} eager />
       </div>
       <span class="hero__shaft" aria-hidden="true"></span>
       <a class="hero__caption" href={url('/work/bayview-saltbox')} data-hero-caption>
@@ -68,7 +68,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
         ))}
         <a class="work-card work-card--end" href={url('/work')}>
           <span class="work-card__end-inner">
-            <span class="h3">All {projects.length} projects</span>
+            <span class="h3">Every project</span>
             <span class="work-card__end-icon"><Icon name="arrowRight" size={28} /></span>
           </span>
         </a>
@@ -77,10 +77,43 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
   </section>
 
-  <!-- Studio note: arch portrait and a short letter -->
+  <!-- History: pinned timeline of the eight best works, with a rolling year -->
+  <section class="years" data-years>
+    <div class="years__pin wrap" data-years-pin>
+      <div class="years__head">
+        <p class="eyebrow" data-reveal>2014-2025</p>
+        <h2 class="h2" data-split>Eleven years, eight <em>houses.</em></h2>
+      </div>
+      <div class="years__year" aria-hidden="true">
+        <span>20</span><span class="odo" data-odo="0">{[0,1,2,3,4,5,6,7,8,9].map((d) => <span>{d}</span>)}</span><span class="odo" data-odo="1">{[0,1,2,3,4,5,6,7,8,9].map((d) => <span>{d}</span>)}</span>
+      </div>
+      <div class="years__media" aria-hidden="true">
+        {timeline.map((p, i) => (
+          <div class:list={['years__img', i === 0 && 'is-active']} data-year-img>
+            <Media tone={p.tone} label={p.images[0].label} ratio="4/5" reveal={false} parallax={false} />
+          </div>
+        ))}
+      </div>
+      <ol class="years__list">
+        {timeline.map((p, i) => {
+          const s = showcase[p.slug];
+          return (
+            <li class:list={['years__item', i === 0 && 'is-active']} data-year-item data-year={p.year}>
+              <span class="years__thumb"><Media tone={p.tone} label={p.images[0].label} ratio="4/3" parallax={false} showLabel={false} /></span>
+              <h3 class="years__name"><a href={url(`/work/${p.slug}`)}>{p.title}</a></h3>
+              <span class="meta years__meta">{p.year}, {p.town}</span>
+              <p class="years__text"><span>{s.history[s.history.length - 1].text}</span></p>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Studio note: the studio itself, no portraits -->
   <section class="note wrap">
     <div class="note__img" data-tilt>
-      <Media tone="oak" label="Portrait: Maren Hale in the studio" ratio="4/5" shape="arch" />
+      <Media tone="oak" label="Studio: drawing room on Danforth Street, sample table in morning light" ratio="4/5" shape="arch" />
     </div>
     <div class="note__body">
       <h2 class="h2" data-split>A small studio by the water.</h2>
@@ -90,42 +123,122 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
   </section>
 
-  <!-- Services: panels that open on hover -->
+  <!-- Services: typographic rows that open in place -->
   <section class="svc wrap" data-svc>
-    <h2 class="h2 svc__title" data-split>What we do</h2>
-    <div class="svc__panels" role="list">
+    <div class="svc__head">
+      <h2 class="h2" data-split>What we do</h2>
+      <p class="body" data-reveal>Four ways to work with us. Most projects use two or three of them.</p>
+    </div>
+    <ul class="svc__rows">
       {services.map((s, i) => (
-        <article class:list={['svc__panel', `tone-${s.tone}`, i === 0 && 'is-active']} role="listitem" tabindex="0" data-svc-panel>
-          <div class="svc__bg ph" aria-hidden="true">
-            <span class="ph__floor"></span><span class="ph__patch ph__patch--a"></span><span class="ph__patch ph__patch--b"></span><span class="ph__patch ph__patch--c"></span>
+        <li class:list={['svc__row', i === 0 && 'is-open']} data-svc-row>
+          <button class="svc__trigger" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`svc-${s.slug}`}>
+            <span class="svc__name">{s.title}</span>
+            <span class="svc__short">{s.short}</span>
+            <span class="svc__sign" aria-hidden="true"></span>
+          </button>
+          <div class="svc__body" id={`svc-${s.slug}`}>
+            <div class="svc__inner">
+              <p class="svc__text">{s.body}</p>
+              <ul class="svc__list">{s.includes.map((x) => <li>{x}</li>)}</ul>
+              <a class="svc__link" href={url(`/services#${s.slug}`)}>How {s.title.toLowerCase()} works <Icon name="arrowRight" size={16} /></a>
+            </div>
           </div>
-          <div class="svc__shade" aria-hidden="true"></div>
-          <h3 class="svc__name">{s.title}</h3>
-          <div class="svc__detail">
-            <p class="svc__short">{s.short}</p>
-            <ul class="svc__list">{s.includes.map((x) => <li>{x}</li>)}</ul>
-            <a class="svc__link" href={url(`/services#${s.slug}`)}>Read more <Icon name="arrowRight" size={16} /></a>
-          </div>
-        </article>
+        </li>
       ))}
+    </ul>
+  </section>
+
+  <!-- Process: a line that fills as each stage lights up -->
+  <section class="steps wrap" data-steps>
+    <div class="steps__head">
+      <h2 class="h2" data-split>How a project runs</h2>
+      <p class="body" data-reveal>Five stages, the same for a single room or a fourteen-room inn. You always know which one you are in.</p>
+    </div>
+    <ol class="steps__list">
+      <li class="steps__rail" aria-hidden="true"><span class="steps__fill" data-steps-fill></span></li>
+      {process.map((step, i) => (
+        <li class="step" data-step>
+          <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="step__name">{step.title}</h3>
+          <p class="step__body">{step.body}</p>
+          <p class="step__time meta">{step.time}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Before and after: one slider, eight houses -->
+  <section class="bas wrap" data-bas>
+    <div class="bas__head">
+      <h2 class="h2" data-split>Before and <em>after.</em></h2>
+      <p class="body" data-reveal>Eight houses as we found them and as we left them. Pick a house, then drag the handle.</p>
+    </div>
+    <div class="bas__tabs" role="tablist" aria-label="Choose a house">
+      {projects.map((p, i) => (
+        <button class="bas__tab" type="button" role="tab" id={`bas-t${i}`} aria-controls={`bas-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-bas-tab>
+          <span>{p.title}</span><span class="meta">{p.year}</span>
+        </button>
+      ))}
+    </div>
+    <div class="bas__stage">
+      {projects.map((p, i) => {
+        const s = showcase[p.slug];
+        const room = s.before.label.toLowerCase();
+        return (
+          <div class="bas__panel" role="tabpanel" id={`bas-p${i}`} aria-labelledby={`bas-t${i}`} hidden={i !== 0} data-bas-panel>
+            <div class="ba" data-ba style="--pos:50%">
+              <div class="ba__layer ba__before"><Media tone="granite" label={`Before: ${p.title}, ${room}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+              <div class="ba__layer ba__after"><Media tone={p.tone} label={`After: ${p.title}, ${room}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+              <span class="ba__tag ba__tag--l">Before</span>
+              <span class="ba__tag ba__tag--r">After</span>
+              <input class="ba__range" type="range" min="0" max="100" value="50" aria-label={`Compare the ${p.title} ${room} before and after`} />
+              <span class="ba__handle"><span class="ba__knob"><Icon name="arrows" size={22} /></span></span>
+            </div>
+            <div class="bas__notes">
+              <p><span class="meta">Before</span>{s.before.was}</p>
+              <p><span class="meta">After, {p.year}</span>{s.before.now}</p>
+              <a class="svc__link" href={url(`/work/${p.slug}`)}>The {p.title} story <Icon name="arrowRight" size={16} /></a>
+            </div>
+          </div>
+        );
+      })}
     </div>
   </section>
 
-  <!-- Process: cards stack as you scroll -->
-  <section class="process wrap" data-process>
-    <h2 class="h2 process__title" data-split>How a project runs</h2>
-    <div class="process__stack">
-      {process.map((step, i) => (
-        <article class="process__card" data-stack-card style={`--i:${i}`}>
-          <div class="process__text">
-            <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="h2 process__name">{step.title}</h3>
-            <p class="body process__body">{step.body}</p>
-            <p class="meta">{step.time}</p>
-          </div>
-          <Media tone={step.tone} label={`Process: ${step.title.toLowerCase()} stage`} ratio="5/4" class="process__media" reveal={false} />
-        </article>
-      ))}
+  <!-- Styles: eight names, one preview that follows the pointer down the list -->
+  <section class="styles wrap" data-styles>
+    <div class="styles__head">
+      <h2 class="h2" data-split>No house <em>style.</em></h2>
+      <p class="body" data-reveal>Each project takes its look from the building, the place and the people who live there. Eight houses gave us eight styles.</p>
+    </div>
+    <div class="styles__grid">
+      <ul class="styles__list">
+        {projects.map((p, i) => {
+          const s = showcase[p.slug];
+          return (
+            <li data-reveal>
+              <a class:list={['style-row', i === 0 && 'is-active']} href={url(`/work/${p.slug}`)} data-style-row>
+                <span class="style-row__name">{s.style.name}</span>
+                <span class="style-row__meta meta">{p.title}, {p.year}</span>
+                <span class="style-row__line">{s.style.line}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+      <div class="styles__preview" aria-hidden="true">
+        {projects.map((p, i) => {
+          const s = showcase[p.slug];
+          return (
+            <div class:list={['style-card', i === 0 && 'is-active']} data-style-card>
+              <Media tone={p.images[1].tone} label={p.images[1].label} ratio="4/5" reveal={false} parallax={false} />
+              <p class="style-card__line">{s.style.line}</p>
+              <ul class="style-card__traits">{s.style.traits.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          );
+        })}
+      </div>
     </div>
   </section>
 
@@ -137,7 +250,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       {materials.map((m, i) => (
         <article class:list={['bento__cell spot', `bento__cell--${i}`, (i === 0 || i === 3 || i === 4) && `tone-${m.tone} bento__cell--img`]} data-reveal data-tilt={i === 0 ? '' : undefined}>
           {(i === 0 || i === 3 || i === 4) && (
-            <div class="bento__ph ph" aria-hidden="true"><span class="ph__floor"></span><span class="ph__patch ph__patch--a"></span><span class="ph__patch ph__patch--b"></span><span class="ph__patch ph__patch--c"></span></div>
+            <div class="bento__ph" aria-hidden="true"><Media tone={m.tone} label={`Material: ${m.title.toLowerCase()}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
           )}
           <div class="bento__text">
             <h3 class="h3">{m.title}</h3>
@@ -146,6 +259,17 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
           {i === 2 && <span class="bento__swatches" aria-hidden="true"><i style="--c:#d9d4c7"></i><i style="--c:#8a8f6e"></i><i style="--c:#3c5866"></i><i style="--c:#b5532c"></i></span>}
         </article>
       ))}
+    </div>
+  </section>
+
+  <!-- The studio at work: one wide photo that opens to full bleed -->
+  <section class="atwork" data-atwork>
+    <div class="atwork__frame" data-atwork-frame>
+      <Media tone="oak" label="Team at work: five designers around the long studio table, seen from behind and across the room" photo="studio-team-at-work" ratio="auto" reveal={false} parallax={false} />
+    </div>
+    <div class="atwork__text wrap">
+      <h2 class="h2" data-split>Mondays at the long <em>table.</em></h2>
+      <p class="body" data-reveal>Every project in the studio crosses one table on Monday morning. Samples go down, drawings go up on the wall, and all five of us see every house, so whoever picks up when you call already knows yours.</p>
     </div>
   </section>
 
@@ -175,6 +299,29 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       <button type="button" class="round-btn" data-quote-prev aria-label="Previous testimonial" data-magnetic="0.4"><Icon name="arrowLeft" /></button>
       <span class="meta quotes__count"><span data-quote-index>1</span> of {testimonials.length}</span>
       <button type="button" class="round-btn" data-quote-next aria-label="Next testimonial" data-magnetic="0.4"><Icon name="arrowRight" /></button>
+    </div>
+  </section>
+
+  <!-- Questions: pick a question, the answer swaps in beside it -->
+  <section class="ask wrap" data-ask>
+    <div class="ask__head">
+      <h2 class="h2" data-split>Questions we hear <em>first.</em></h2>
+    </div>
+    <div class="ask__grid">
+      <div class="ask__chips" role="tablist" aria-label="Questions">
+        {faqs.map((f, i) => (
+          <button class="ask__chip" type="button" role="tab" id={`ask-t${i}`} aria-controls={`ask-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-ask-chip>{f.q}</button>
+        ))}
+      </div>
+      <div class="ask__answers" aria-live="polite">
+        {faqs.map((f, i) => (
+          <div class="ask__answer" role="tabpanel" id={`ask-p${i}`} aria-labelledby={`ask-t${i}`} hidden={i !== 0} data-ask-panel>
+            <p class="ask__q">{f.q}</p>
+            <p class="ask__a">{f.a}</p>
+          </div>
+        ))}
+        <a class="svc__link ask__more" href={url('/services#questions')}>More on fees and timing <Icon name="arrowRight" size={16} /></a>
+      </div>
     </div>
   </section>
 

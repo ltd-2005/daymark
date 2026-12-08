@@ -18,17 +18,19 @@ npm run build    # static site in dist/
 
 For a custom domain, add `public/CNAME` with the domain, and set `SITE_URL` to it and `BASE_PATH` to `/` in the workflow.
 
-## Replacing placeholder images
+## Adding photos
 
-Every image slot is the `Media` component (`src/components/Media.astro`). Without a `src` it draws a placeholder and prints what photo belongs there. To use a real photo, put it in `public/images/` and pass `src`:
+Every photo slot is the `Media` component (`src/components/Media.astro`). Each slot has a file name, listed with its prompt in `docs/image-prompts.md`. Until a photo exists the slot draws a designed placeholder.
 
-```astro
-<Media tone="oak" label="Kitchen toward harbor window" src={url('/images/bayview-kitchen.jpg')} ratio="4/5" />
-```
+1. Generate the photos from `docs/image-prompts.md` and save each one under its file name (for example `kitchen-toward-harbor-window.jpg`) in one folder.
+2. Run `python3 tools/make-photos.py <that folder>`. It crops and sizes each photo for its slot (`tools/photo-slots.json`) and writes AVIF and WebP files to `public/photos/`.
+3. Build or push. The site serves AVIF with a WebP fallback, loads photos ahead of the scroll and fades each one in once it has decoded.
+
+When you replace a photo that is already live, give the new file a new name (and update the slot) or returning visitors may see the cached one once.
 
 ## Editing content
 
-- Projects: `src/data/projects.ts` (each entry becomes a case study page)
+- Projects: `src/data/projects.ts` (each entry becomes a case study page; `showcase` holds each project's history, before and after, style and story)
 - Team, services, process, materials, FAQs and journal posts: `src/data/content.ts`
 - Studio name, address, phone and email: `src/data/site.ts`
 
@@ -36,4 +38,6 @@ Every image slot is the `Media` component (`src/components/Media.astro`). Withou
 
 - Forms are visual only. They validate and show a confirmation but do not send anything. Connect a service such as Formspree to make them live.
 - Motion respects `prefers-reduced-motion`. Light and dark themes follow the visitor's system setting and can be switched in the nav.
+- No faces or portraits: photos with people show them far away or facing away, never blurred.
+- Corner rule: 6 px panels and photos, 12 px buttons and chips; the arched window is the brand shape and keeps its curve.
 - Brand files: `public/favicon.svg` (the mark) and `public/brand/`.

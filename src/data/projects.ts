@@ -18,6 +18,15 @@ export interface Project {
   beforeAfter?: { label: string };
 }
 
+export interface Showcase {
+  built: string;
+  style: { name: string; line: string; traits: string[] };
+  history: { year: string; text: string }[];
+  before: { label: string; was: string; now: string };
+  story: string[];
+}
+
+
 export const projects: Project[] = [
   {
     slug: 'bayview-saltbox',
@@ -67,13 +76,12 @@ export const projects: Project[] = [
       { label: 'Primary bedroom, morning', tone: 'granite' },
       { label: 'Mudroom bench and pegs', tone: 'spruce' },
     ],
-    beforeAfter: { label: 'Kitchen, before and after' },
   },
   {
     slug: 'the-alder-inn',
     title: 'The Alder Inn',
     category: 'Hospitality',
-    year: 2025,
+    year: 2024,
     town: 'Kennebunkport',
     tone: 'spruce',
     summary: 'Fourteen rooms, a reading parlor and a bar, in a sea captain’s house turned inn.',
@@ -83,7 +91,7 @@ export const projects: Project[] = [
       { label: 'Scope', value: 'Interiors, FF&E, branding support' },
       { label: 'Rooms', value: '14 guest rooms' },
       { label: 'Duration', value: '11 months' },
-      { label: 'Opened', value: 'May 2025' },
+      { label: 'Opened', value: 'May 2024' },
     ],
     chapters: [
       {
@@ -122,7 +130,7 @@ export const projects: Project[] = [
     slug: 'rangeley-lake-camp',
     title: 'Rangeley Lake Camp',
     category: 'Renovation',
-    year: 2024,
+    year: 2022,
     town: 'Rangeley',
     tone: 'tide',
     summary: 'A 1920s sporting camp, winterised for a family who now spends February there.',
@@ -166,13 +174,12 @@ export const projects: Project[] = [
       { label: 'Screened porch in snow', tone: 'fog' },
       { label: 'Kitchen island in pine', tone: 'oak' },
     ],
-    beforeAfter: { label: 'Great room, before and after' },
   },
   {
     slug: 'ledge-house',
     title: 'Ledge House',
     category: 'Residential',
-    year: 2024,
+    year: 2021,
     town: 'Cape Elizabeth',
     tone: 'granite',
     summary: 'A new house on granite ledge, furnished to feel as settled as the rock it sits on.',
@@ -216,7 +223,7 @@ export const projects: Project[] = [
     slug: 'munjoy-hill-flat',
     title: 'Munjoy Hill Flat',
     category: 'Residential',
-    year: 2023,
+    year: 2017,
     town: 'Portland',
     tone: 'fog',
     summary: 'A top-floor flat in a triple-decker, planned around one long view of Casco Bay.',
@@ -260,7 +267,7 @@ export const projects: Project[] = [
     slug: 'harbor-rye-bakery',
     title: 'Harbor Rye Bakery',
     category: 'Hospitality',
-    year: 2023,
+    year: 2018,
     town: 'Portland',
     tone: 'ember',
     summary: 'A bakery and twenty-seat café, built around the oven and the morning queue.',
@@ -270,7 +277,7 @@ export const projects: Project[] = [
       { label: 'Scope', value: 'Interiors and lighting' },
       { label: 'Seats', value: '20' },
       { label: 'Duration', value: '6 months' },
-      { label: 'Opened', value: 'October 2023' },
+      { label: 'Opened', value: 'October 2018' },
     ],
     chapters: [
       {
@@ -304,7 +311,7 @@ export const projects: Project[] = [
     slug: 'blue-hill-barn',
     title: 'Blue Hill Barn',
     category: 'Renovation',
-    year: 2022,
+    year: 2019,
     town: 'Blue Hill',
     tone: 'spruce',
     summary: 'A post-and-beam barn turned studio and guest house for a ceramicist.',
@@ -348,7 +355,7 @@ export const projects: Project[] = [
     slug: 'peaks-island-cottage',
     title: 'Peaks Island Cottage',
     category: 'Residential',
-    year: 2022,
+    year: 2015,
     town: 'Peaks Island',
     tone: 'tide',
     summary: 'A shingled summer cottage, furnished in a single ferry delivery.',
@@ -390,7 +397,200 @@ export const projects: Project[] = [
   },
 ];
 
+projects.sort((a, b) => b.year - a.year);
+
 export const categories: Category[] = ['Residential', 'Hospitality', 'Renovation'];
 
-export const featured = ['bayview-saltbox', 'the-alder-inn', 'rangeley-lake-camp', 'ledge-house', 'harbor-rye-bakery']
+export const featured = ['bayview-saltbox', 'the-alder-inn', 'rangeley-lake-camp', 'ledge-house', 'blue-hill-barn', 'harbor-rye-bakery', 'munjoy-hill-flat', 'peaks-island-cottage']
   .map((s) => projects.find((p) => p.slug === s)!);
+
+export const showcase: Record<string, Showcase> = {
+  'peaks-island-cottage': {
+    built: '1908',
+    style: {
+      name: 'Island summer',
+      line: 'Bare shingle, painted floors and furniture light enough to carry off a ferry.',
+      traits: ['Painted pine floors', 'Linen and ticking', 'Salvaged wicker', 'Nothing precious'],
+    },
+    history: [
+      { year: '1908', text: 'Built as a two-room summer camp for a Portland ferry captain, with a porch facing Whitehead Passage.' },
+      { year: '1956', text: 'A kitchen wing and a sleeping porch were added. The porch was later closed in with storm windows.' },
+      { year: '2014', text: 'Gwen Pelletier inherited the cottage, full of sixty years of mismatched furniture and very little light.' },
+      { year: '2015', text: 'Daymark’s first commission. Planned over a winter, delivered on one ferry and installed in four days.' },
+    ],
+    before: {
+      label: 'Living room',
+      was: 'Brown paneling, seven armchairs and a storm-windowed porch that kept the sea out of sight.',
+      now: 'Paneling painted salt white, the porch reopened and one long sofa facing the water.',
+    },
+    story: [
+      'Maren had been back in Maine for six months when Gwen called. The brief fit on a napkin: make it light, make it easy, and have it ready by the Fourth of July.',
+      'Every piece had to fit through a cottage door after a ferry ride, so the whole house was planned around what two people can carry. That constraint became the studio’s habit: design for how a thing arrives, not only how it looks once it is there.',
+    ],
+  },
+  'munjoy-hill-flat': {
+    built: '1894',
+    style: {
+      name: 'City galley',
+      line: 'A boat-tight plan where every wall without a view stores something.',
+      traits: ['Wall-to-wall joinery', 'Ash and painted fir', 'One long view', 'Pocket doors'],
+    },
+    history: [
+      { year: '1894', text: 'Built as a triple-decker for families working the Grand Trunk rail yards below the hill.' },
+      { year: '1972', text: 'Split into a rental flat. The front room was divided into two bedrooms, cutting off the bay window.' },
+      { year: '2016', text: 'Bought by a retired harbor pilot who wanted the view back and a place for 400 books.' },
+      { year: '2017', text: 'Daymark took the partitions down and built storage into every wall that did not face the bay.' },
+    ],
+    before: {
+      label: 'Front room',
+      was: 'Two small bedrooms with the bay window split down the middle by a stud wall.',
+      now: 'One room the width of the house, the window whole again and books on three walls.',
+    },
+    story: [
+      'The client measured his library before our first meeting: 31 shelf-feet of paperbacks, 18 of atlases and charts. Those numbers set the plan.',
+      'This was the project where we learned to draw joinery first and rooms second. It is still one of the smallest homes we have worked on, and one of the most photographed.',
+    ],
+  },
+  'harbor-rye-bakery': {
+    built: '1911',
+    style: {
+      name: 'Working room',
+      line: 'Tough surfaces, open sightlines and the oven as the centerpiece.',
+      traits: ['Glazed tile', 'Zinc and steel', 'Communal table', 'Light from the street'],
+    },
+    history: [
+      { year: '1911', text: 'Opened as a ship chandlery on Fore Street, selling rope, lamps and tinned goods to the fishing fleet.' },
+      { year: '1988', text: 'Became a print shop. A drop ceiling and fluorescent tubes hid the original pressed tin.' },
+      { year: '2017', text: 'Two bakers from Brunswick signed the lease with an oven already on order from Vermont.' },
+      { year: '2018', text: 'Daymark’s first hospitality project. Opened in October with a queue down the block.' },
+    ],
+    before: {
+      label: 'Shopfront',
+      was: 'A drop ceiling, blacked-out windows and a counter that blocked the door.',
+      now: 'Pressed tin uncovered, the bake floor behind glass and the line moving along the wall.',
+    },
+    story: [
+      'We spent two mornings at the bakers’ old space at 5 a.m. with a stopwatch, timing how long the line took and where people stood while they waited.',
+      'The plan followed what we saw. The oven sits where the street can see it, and the counter runs along the wall so the queue never blocks the door. It taught us to design hospitality rooms around the busiest ten minutes of the day.',
+    ],
+  },
+  'blue-hill-barn': {
+    built: '1870s',
+    style: {
+      name: 'Barn modern',
+      line: 'The old frame left bare, with a warm, plain box set inside it.',
+      traits: ['Exposed post and beam', 'Limewash and clay', 'Concrete floor', 'Studio light'],
+    },
+    history: [
+      { year: '1870s', text: 'Raised as a hay and dairy barn on a saltwater farm above Blue Hill Bay.' },
+      { year: '1940s', text: 'The dairy closed. The barn stored boats and hay for the next eighty years.' },
+      { year: '2018', text: 'A ceramicist bought the farm for the barn, which had a sound frame and nothing else.' },
+      { year: '2019', text: 'Daymark set an insulated studio and guest loft inside the frame without hiding a single beam.' },
+    ],
+    before: {
+      label: 'Threshing floor',
+      was: 'Daylight through the boards, a dirt floor and a frame no one had looked at in decades.',
+      now: 'A heated studio floor, the frame limewashed and north light from a long roof window.',
+    },
+    story: [
+      'The client throws pots, so the studio had to take clay dust, water and a kiln. The guest loft above had to feel nothing like a workshop.',
+      'Our answer was a box inside a barn. It meant every beam stayed visible, and it gave us a rule we have used in every renovation since: leave the old structure honest and make the new parts quiet.',
+    ],
+  },
+  'ledge-house': {
+    built: '2020',
+    style: {
+      name: 'Warm minimal',
+      line: 'Few things, all of them heavy, soft or old enough to hold up next to concrete.',
+      traits: ['Board-formed concrete', 'Wool and shearling', 'Oiled walnut', 'Dog-proof everything'],
+    },
+    history: [
+      { year: '1890s', text: 'The ledge was part of a granite quarry that shipped curbing to Boston. The cut faces are still visible.' },
+      { year: '2019', text: 'A Portland architect designed the house to sit low on the rock with one glass wall facing the sea.' },
+      { year: '2020', text: 'The shell was finished: concrete, glass and no furniture, built-ins or curtains.' },
+      { year: '2021', text: 'Daymark specified every surface inside and furnished it room by room for a couple and two dogs.' },
+    ],
+    before: {
+      label: 'Living room',
+      was: 'A bare concrete shell with an echo, cold floors and nowhere for anyone to sit.',
+      now: 'Wool rugs, a long walnut bench under the glass and a sofa the dogs are allowed on.',
+    },
+    story: [
+      'The house photographed beautifully empty, which was the problem. The owners told us it felt like visiting a gallery after closing time.',
+      'We added weight rather than objects: deep rugs to soften the sound, timber that will darken with use and lamps at sitting height. It is the project that taught us how to warm up modern architecture without fighting it.',
+    ],
+  },
+  'rangeley-lake-camp': {
+    built: '1924',
+    style: {
+      name: 'Sporting camp',
+      line: 'Knotty pine, stone and plaid, kept and made warm enough for February.',
+      traits: ['Original knotty pine', 'Fieldstone hearth', 'Wool blankets', 'Boot room first'],
+    },
+    history: [
+      { year: '1924', text: 'Built as one of six cabins for a sporting camp that rowed fishermen out on Rangeley Lake.' },
+      { year: '1961', text: 'Sold off when the camp closed. It became a family’s summer place, with no insulation and a hand pump.' },
+      { year: '2021', text: 'The grandchildren inherited it and wanted to ski from it, which meant surviving minus 20.' },
+      { year: '2022', text: 'Daymark insulated, re-planned and furnished it while keeping every board of the pine.' },
+    ],
+    before: {
+      label: 'Great room',
+      was: 'Drafty pine walls, a smoking fireplace and furniture from five decades of yard sales.',
+      now: 'The same pine, cleaned and oiled, a rebuilt hearth and a sofa long enough to sleep on.',
+    },
+    story: [
+      'Winterising a summer camp usually means losing it behind drywall. We numbered every pine board, took the walls down, insulated and put the boards back in the same order.',
+      'The family now spends school holidays there. The boot room by the door, with heated floors and forty pegs, is the room they mention first.',
+    ],
+  },
+  'the-alder-inn': {
+    built: '1852',
+    style: {
+      name: 'Coastal inn',
+      line: 'A friend’s house with very good taste: layered, collected and built for heavy use.',
+      traits: ['Floor-by-floor palettes', 'Zinc bar', 'Antique and new mixed', 'Repairable everything'],
+    },
+    history: [
+      { year: '1852', text: 'Built for a sea captain who sailed out of the Kennebunk River, with a carriage house behind.' },
+      { year: '1938', text: 'Converted to a guest house after the captain’s family sold it. Eight rooms, shared baths.' },
+      { year: '1994', text: 'Refitted with floral carpet, brass beds and a fireplace hidden behind drywall.' },
+      { year: '2024', text: 'Daymark redesigned all fourteen rooms, the parlor and a twelve-seat bar in the carriage house.' },
+    ],
+    before: {
+      label: 'Reading parlor',
+      was: 'Floral carpet, heavy swags and a television where the fireplace had been.',
+      now: 'The fireplace reopened, pine floors back and deep chairs facing the fire.',
+    },
+    story: [
+      'Imogen Barrows bought the inn with a clear idea and a hard deadline: open for Memorial Day, eleven months away. We worked floor by floor so the builder never had more than one level torn up.',
+      'Each floor takes its colours from what you see out of its windows. Guests started booking floors, not rooms, within the first summer.',
+    ],
+  },
+  'bayview-saltbox': {
+    built: '1840s',
+    style: {
+      name: 'New England plain',
+      line: 'Low rooms, limewash and oak, opened only where the light asked for it.',
+      traits: ['Limewashed chimney', 'White oak run', 'Wool from Sanford', 'Deep window seats'],
+    },
+    history: [
+      { year: '1840s', text: 'Built for a Camden shipwright, its long back roof turned to the north wind off the hills.' },
+      { year: '1910', text: 'A lean-to kitchen was added on the dark north side, where it stayed for over a century.' },
+      { year: '1970s', text: 'Partitions and a dropped ceiling went in, blocking two south windows that look over the harbor.' },
+      { year: '2025', text: 'Daymark restored the chimney mass, moved the kitchen to the light and finished the studio’s latest house.' },
+    ],
+    before: {
+      label: 'Kitchen',
+      was: 'A dark lean-to kitchen on the north side, with the harbor behind two walls.',
+      now: 'White oak cabinetry the full depth of the house, ending at a window seat over the water.',
+    },
+    story: [
+      'The Whitcombs fell for the house and then spent a winter in it. They loved the low rooms and hated cooking with their backs to the only view.',
+      'Ten years of old Maine houses told us what to keep. The chimney stayed at the center, the stair wraps around it and the kitchen faces the boats. It is the project that sums up how we work now.',
+    ],
+  },
+};
+
+/** The eight best works, oldest first. */
+export const timeline = [...projects].sort((a, b) => a.year - b.year);
+export const showcaseOf = (slug: string) => showcase[slug];

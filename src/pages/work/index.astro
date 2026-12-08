@@ -38,7 +38,7 @@ const count = (c: string) => projects.filter((p) => p.category === c).length;
               <span class="pcard__extra pcard__extra--year meta">{p.year}</span>
             </div>
             <p class="pcard__summary">{p.summary}</p>
-            <template><Media tone={p.tone} label={p.title} ratio="4/5" reveal={false} parallax={false} showLabel={false} /></template>
+            <template><Media tone={p.tone} label={p.images[0].label} ratio="4/5" reveal={false} parallax={false} showLabel={false} /></template>
           </a>
         </li>
       ))}

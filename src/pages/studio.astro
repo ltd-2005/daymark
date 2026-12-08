@@ -44,15 +44,18 @@ import { cta } from '../data/site';
   </section>
 
   <section class="team wrap">
+    <div class="team__photo">
+      <Media tone="oak" label="Team at work: five designers around the long studio table, seen from behind and across the room" photo="studio-team-at-work" ratio="21/9" />
+    </div>
     <div class="team__head">
       <h2 class="h2" data-split>The people</h2>
+      <p class="body" data-reveal>Five of us, one long table. Whoever you meet at the first visit is still there on install day.</p>
     </div>
-    <ul class="team__grid">
-      {team.map((m, i) => (
-        <li class="member" tabindex="0">
-          <div data-tilt><Media tone={m.tone} label={`Portrait: ${m.name}`} ratio="4/5" shape={i === 0 ? 'arch' : 'rect'} /></div>
+    <ul class="team__list">
+      {team.map((m) => (
+        <li class="member" data-reveal>
           <h3 class="member__name">{m.name}</h3>
-          <p class="meta">{m.role}</p>
+          <p class="meta member__role">{m.role}</p>
           <p class="member__bio">{m.bio}</p>
         </li>
       ))}
@@ -63,9 +66,9 @@ import { cta } from '../data/site';
     <h2 class="h2" data-split>In print</h2>
     <div class="press__list">
       <article class="press__item spot" data-reveal><strong>Maine Home + Design</strong><p class="body">Bayview Saltbox, feature, autumn 2025</p></article>
-      <article class="press__item spot" data-reveal><strong>Down East</strong><p class="body">The Alder Inn, “Where to stay”, summer 2025</p></article>
-      <article class="press__item spot" data-reveal><strong>Remodelista</strong><p class="body">Rangeley Lake Camp, house tour, 2024</p></article>
-      <article class="press__item spot" data-reveal><strong>Portland Press Herald</strong><p class="body">Harbor Rye Bakery opening, 2023</p></article>
+      <article class="press__item spot" data-reveal><strong>Down East</strong><p class="body">The Alder Inn, “Where to stay”, summer 2024</p></article>
+      <article class="press__item spot" data-reveal><strong>Remodelista</strong><p class="body">Rangeley Lake Camp, house tour, 2023</p></article>
+      <article class="press__item spot" data-reveal><strong>Portland Press Herald</strong><p class="body">Harbor Rye Bakery opening, 2018</p></article>
     </div>
   </section>
 
