@@ -14,7 +14,7 @@ One prompt for every photo on the site. Each prompt is self-contained: it carrie
 1. Paste the text block into your generator (Midjourney, Flux, Imagen, GPT Image, Firefly, Ideogram and so on). Set the aspect ratio in the tool as well if it has a separate control.
 2. Generate at the highest quality setting. If the tool can't reach the stated size, upscale with a photographic upscaler (Topaz Gigapixel "Natural", or Magnific at low creativity). Avoid "creative" upscaling that invents detail.
 3. Check every result at 100% zoom: straight verticals, real furniture legs, no melted objects, no text, no visible faces. Regenerate rather than patch anything that looks synthetic.
-4. Save each one with the file name given (for example `kitchen-toward-harbor-window.jpg`, PNG is fine too) in one folder.
+4. Save each one with the file name given (for example `36-kitchen-toward-harbor-window.jpg`, PNG is fine too) in one folder. The number is the prompt's number in this file, so you can see at a glance which pictures are done. The script ignores the number, so you never need to rename anything.
 5. From the repo, run `python3 tools/make-photos.py <that folder>`. It crops and sizes every photo for the spot it fills and writes AVIF and WebP files to `public/photos/`. Commit and push: the site picks each photo up by name, and any photo you have not made yet keeps its designed placeholder. Or send me the folder and I'll do it.
 
 ## How the pictures are cropped
@@ -37,7 +37,7 @@ Nine photos also appear as small rounded pills set between the words of headline
 
 ### 1. Studio exterior, Danforth Street
 
-- **File name:** `map-danforth-street-studio-portland.jpg`
+- **File name:** `1-map-danforth-street-studio-portland.jpg`
 - **Where it appears:** Contact
 - **Aspect ratio and size:** 4:3, at least 4000 x 3000 px (the site exports it at 1600 x 1200)
 
@@ -49,7 +49,7 @@ Midjourney: add `--ar 4:3 --style raw`. Tools with a separate negative prompt: p
 
 ### 2. Wool throw on a window seat
 
-- **File name:** `detail-wool-throw-on-window-seat.jpg`
+- **File name:** `2-detail-wool-throw-on-window-seat.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 3:4, at least 3000 x 4000 px (the site exports it at 1200 x 1600)
 
@@ -61,7 +61,7 @@ Midjourney: add `--ar 3:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 3. Low winter light across a pine floor
 
-- **File name:** `low-winter-light-across-a-pine-floor.jpg`
+- **File name:** `3-low-winter-light-across-a-pine-floor.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 4:5, at least 3200 x 4000 px (the site exports it at 1200 x 1500)
 
@@ -73,7 +73,7 @@ Midjourney: add `--ar 4:5 --style raw`. Tools with a separate negative prompt: p
 
 ### 4. Lamp-lit reading corner at dusk
 
-- **File name:** `lamp-lit-reading-corner-at-dusk.jpg`
+- **File name:** `4-lamp-lit-reading-corner-at-dusk.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 3:4, at least 3000 x 4000 px (the site exports it at 1200 x 1600)
 
@@ -85,7 +85,7 @@ Midjourney: add `--ar 3:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 5. The studio: drawing room on Danforth Street
 
-- **File name:** `studio-drawing-room-on-danforth-street-sample-table-in-morning-light.jpg`
+- **File name:** `5-studio-drawing-room-on-danforth-street-sample-table-in-morning-light.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 4:5, at least 3200 x 4000 px (the site exports it at 1200 x 1500)
 
@@ -97,7 +97,7 @@ Midjourney: add `--ar 4:5 --style raw`. Tools with a separate negative prompt: p
 
 ### 6. Material: granite
 
-- **File name:** `material-granite.jpg`
+- **File name:** `6-material-granite.jpg`
 - **Where it appears:** Home, and as a small pill in a headline (home "Made in Maine, mostly")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -109,7 +109,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 7. Material: clay
 
-- **File name:** `material-clay.jpg`
+- **File name:** `7-material-clay.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -121,7 +121,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 8. Material: iron and brass
 
-- **File name:** `material-iron-and-brass.jpg`
+- **File name:** `8-material-iron-and-brass.jpg`
 - **Where it appears:** Home
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -133,7 +133,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 9. The studio at work: five designers at the long table
 
-- **File name:** `studio-team-at-work.jpg`
+- **File name:** `9-studio-team-at-work.jpg`
 - **Where it appears:** Home, Studio, and as a small pill in a headline (studio "Five people, one old chandlery")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -145,7 +145,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 10. Studio interior, worktables
 
-- **File name:** `studio-interior-worktables.jpg`
+- **File name:** `10-studio-interior-worktables.jpg`
 - **Where it appears:** Studio, and as a small pill in a headline (home "A small studio by the water")
 - **Aspect ratio and size:** 3:4, at least 3000 x 4000 px (the site exports it at 1200 x 1600)
 
@@ -157,7 +157,7 @@ Midjourney: add `--ar 3:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 11. Sample library wall
 
-- **File name:** `sample-library-wall.jpg`
+- **File name:** `11-sample-library-wall.jpg`
 - **Where it appears:** Studio, and as a small pill in a headline (home "How a project runs")
 - **Aspect ratio and size:** 3:4, at least 3000 x 4000 px (the site exports it at 1200 x 1600)
 
@@ -173,7 +173,7 @@ Each pair sits in one slider, so the two pictures must line up. Generate the **b
 
 ### 12. Before: Bayview Saltbox, Camden, kitchen
 
-- **File name:** `before-bayview-saltbox-kitchen.jpg`
+- **File name:** `12-before-bayview-saltbox-kitchen.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -185,7 +185,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 13. After: Bayview Saltbox, Camden, kitchen
 
-- **File name:** `after-bayview-saltbox-kitchen.jpg`
+- **File name:** `13-after-bayview-saltbox-kitchen.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -197,7 +197,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 14. Before: The Alder Inn, Kennebunkport, reading parlor
 
-- **File name:** `before-the-alder-inn-reading-parlor.jpg`
+- **File name:** `14-before-the-alder-inn-reading-parlor.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -209,7 +209,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 15. After: The Alder Inn, Kennebunkport, reading parlor
 
-- **File name:** `after-the-alder-inn-reading-parlor.jpg`
+- **File name:** `15-after-the-alder-inn-reading-parlor.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -221,7 +221,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 16. Before: Rangeley Lake Camp, Rangeley, great room
 
-- **File name:** `before-rangeley-lake-camp-great-room.jpg`
+- **File name:** `16-before-rangeley-lake-camp-great-room.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -233,7 +233,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 17. After: Rangeley Lake Camp, Rangeley, great room
 
-- **File name:** `after-rangeley-lake-camp-great-room.jpg`
+- **File name:** `17-after-rangeley-lake-camp-great-room.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -245,7 +245,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 18. Before: Ledge House, Cape Elizabeth, living room
 
-- **File name:** `before-ledge-house-living-room.jpg`
+- **File name:** `18-before-ledge-house-living-room.jpg`
 - **Where it appears:** Home, case study `/work/ledge-house/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -257,7 +257,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 19. After: Ledge House, Cape Elizabeth, living room
 
-- **File name:** `after-ledge-house-living-room.jpg`
+- **File name:** `19-after-ledge-house-living-room.jpg`
 - **Where it appears:** Home, case study `/work/ledge-house/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -269,7 +269,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 20. Before: Blue Hill Barn, Blue Hill, threshing floor
 
-- **File name:** `before-blue-hill-barn-threshing-floor.jpg`
+- **File name:** `20-before-blue-hill-barn-threshing-floor.jpg`
 - **Where it appears:** Home, case study `/work/blue-hill-barn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -281,7 +281,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 21. After: Blue Hill Barn, Blue Hill, threshing floor
 
-- **File name:** `after-blue-hill-barn-threshing-floor.jpg`
+- **File name:** `21-after-blue-hill-barn-threshing-floor.jpg`
 - **Where it appears:** Home, case study `/work/blue-hill-barn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -293,7 +293,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 22. Before: Harbor Rye Bakery, Portland, shopfront
 
-- **File name:** `before-harbor-rye-bakery-shopfront.jpg`
+- **File name:** `22-before-harbor-rye-bakery-shopfront.jpg`
 - **Where it appears:** Home, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -305,7 +305,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 23. After: Harbor Rye Bakery, Portland, shopfront
 
-- **File name:** `after-harbor-rye-bakery-shopfront.jpg`
+- **File name:** `23-after-harbor-rye-bakery-shopfront.jpg`
 - **Where it appears:** Home, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -317,7 +317,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 24. Before: Munjoy Hill Flat, Portland, front room
 
-- **File name:** `before-munjoy-hill-flat-front-room.jpg`
+- **File name:** `24-before-munjoy-hill-flat-front-room.jpg`
 - **Where it appears:** Home, case study `/work/munjoy-hill-flat/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -329,7 +329,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 25. After: Munjoy Hill Flat, Portland, front room
 
-- **File name:** `after-munjoy-hill-flat-front-room.jpg`
+- **File name:** `25-after-munjoy-hill-flat-front-room.jpg`
 - **Where it appears:** Home, case study `/work/munjoy-hill-flat/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -341,7 +341,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 26. Before: Peaks Island Cottage, Peaks Island, living room
 
-- **File name:** `before-peaks-island-cottage-living-room.jpg`
+- **File name:** `26-before-peaks-island-cottage-living-room.jpg`
 - **Where it appears:** Home, case study `/work/peaks-island-cottage/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -353,7 +353,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 27. After: Peaks Island Cottage, Peaks Island, living room
 
-- **File name:** `after-peaks-island-cottage-living-room.jpg`
+- **File name:** `27-after-peaks-island-cottage-living-room.jpg`
 - **Where it appears:** Home, case study `/work/peaks-island-cottage/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -367,7 +367,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 28. Service: full interiors
 
-- **File name:** `full-interiors-example-room.jpg`
+- **File name:** `28-full-interiors-example-room.jpg`
 - **Where it appears:** Services
 - **Aspect ratio and size:** 5:4, at least 4000 x 3200 px (the site exports it at 1600 x 1280)
 
@@ -379,7 +379,7 @@ Midjourney: add `--ar 5:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 29. Service: renovation
 
-- **File name:** `renovation-example-room.jpg`
+- **File name:** `29-renovation-example-room.jpg`
 - **Where it appears:** Services
 - **Aspect ratio and size:** 5:4, at least 4000 x 3200 px (the site exports it at 1600 x 1280)
 
@@ -391,7 +391,7 @@ Midjourney: add `--ar 5:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 30. Service: furnishing
 
-- **File name:** `furnishing-example-room.jpg`
+- **File name:** `30-furnishing-example-room.jpg`
 - **Where it appears:** Services
 - **Aspect ratio and size:** 5:4, at least 4000 x 3200 px (the site exports it at 1600 x 1280)
 
@@ -403,7 +403,7 @@ Midjourney: add `--ar 5:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 31. Service: hospitality
 
-- **File name:** `hospitality-example-room.jpg`
+- **File name:** `31-hospitality-example-room.jpg`
 - **Where it appears:** Services
 - **Aspect ratio and size:** 5:4, at least 4000 x 3200 px (the site exports it at 1600 x 1280)
 
@@ -417,7 +417,7 @@ Midjourney: add `--ar 5:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 32. Journal: Designing for February
 
-- **File name:** `designing-for-february.jpg`
+- **File name:** `32-designing-for-february.jpg`
 - **Where it appears:** Home, Journal index, article `/journal/designing-for-february/`, and as a small pill in a headline (home "From the journal")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -429,7 +429,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 33. Journal: A short guide to Maine wool
 
-- **File name:** `a-short-guide-to-maine-wool.jpg`
+- **File name:** `33-a-short-guide-to-maine-wool.jpg`
 - **Where it appears:** Home, Journal index, article `/journal/a-short-guide-to-maine-wool/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -441,7 +441,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 34. Journal: The mudroom is the front door
 
-- **File name:** `the-mudroom-is-the-front-door.jpg`
+- **File name:** `34-the-mudroom-is-the-front-door.jpg`
 - **Where it appears:** Home, Journal index, article `/journal/the-mudroom-is-the-front-door/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -453,7 +453,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 35. Journal: Paint that survives March
 
-- **File name:** `paint-that-survives-march.jpg`
+- **File name:** `35-paint-that-survives-march.jpg`
 - **Where it appears:** Home, Journal index, article `/journal/paint-that-survives-march/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -469,7 +469,7 @@ The first picture of each project is used everywhere that project appears: the f
 
 ### 36. Kitchen toward harbor window
 
-- **File name:** `kitchen-toward-harbor-window.jpg`
+- **File name:** `36-kitchen-toward-harbor-window.jpg`
 - **Where it appears:** Home, `/404.html`, Contact, Journal index, and 15 more pages (navigation menu, "Next project" banners)
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -481,7 +481,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 37. Reading parlor
 
-- **File name:** `reading-parlor.jpg`
+- **File name:** `37-reading-parlor.jpg`
 - **Where it appears:** Home, `/404.html`, Contact, Journal index, and 15 more pages (navigation menu, "Next project" banners)
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -493,7 +493,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 38. Great room with stone fireplace
 
-- **File name:** `great-room-with-stone-fireplace.jpg`
+- **File name:** `38-great-room-with-stone-fireplace.jpg`
 - **Where it appears:** Home, `/404.html`, Contact, Journal index, and 15 more pages (navigation menu, "Next project" banners)
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -505,7 +505,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 39. Living room toward the ledge
 
-- **File name:** `living-room-toward-the-ledge.jpg`
+- **File name:** `39-living-room-toward-the-ledge.jpg`
 - **Where it appears:** Home, `/404.html`, Contact, Journal index, and 15 more pages (navigation menu, "Next project" banners)
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -517,7 +517,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 40. Pottery studio under clerestory
 
-- **File name:** `pottery-studio-under-clerestory.jpg`
+- **File name:** `40-pottery-studio-under-clerestory.jpg`
 - **Where it appears:** Home, Work index, case study `/work/blue-hill-barn/`, case study `/work/ledge-house/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -529,7 +529,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 41. Bake floor behind glass
 
-- **File name:** `bake-floor-behind-glass.jpg`
+- **File name:** `41-bake-floor-behind-glass.jpg`
 - **Where it appears:** Home, Work index, case study `/work/blue-hill-barn/`, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -541,7 +541,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 42. Window bench over Casco Bay
 
-- **File name:** `window-bench-over-casco-bay.jpg`
+- **File name:** `42-window-bench-over-casco-bay.jpg`
 - **Where it appears:** Home, Work index, case study `/work/harbor-rye-bakery/`, case study `/work/munjoy-hill-flat/`, and as a small pill in a headline (home "Selected work" and studio "Why Northlight")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -553,7 +553,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 43. Porch with sea view
 
-- **File name:** `porch-with-sea-view.jpg`
+- **File name:** `43-porch-with-sea-view.jpg`
 - **Where it appears:** Home, Work index, case study `/work/munjoy-hill-flat/`, case study `/work/peaks-island-cottage/`, and as a small pill in a headline (home "Eleven years, eight houses" and the Work index title)
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -565,7 +565,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 44. Limewashed chimney and stair
 
-- **File name:** `limewashed-chimney-and-stair.jpg`
+- **File name:** `44-limewashed-chimney-and-stair.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -577,7 +577,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 45. Guest room, pine floor
 
-- **File name:** `guest-room-pine-floor.jpg`
+- **File name:** `45-guest-room-pine-floor.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -589,7 +589,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 46. Built-in bunk room
 
-- **File name:** `built-in-bunk-room.jpg`
+- **File name:** `46-built-in-bunk-room.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 4:5, at least 3200 x 4000 px (the site exports it at 1200 x 1500)
 
@@ -601,7 +601,7 @@ Midjourney: add `--ar 4:5 --style raw`. Tools with a separate negative prompt: p
 
 ### 47. Walnut library wall
 
-- **File name:** `walnut-library-wall.jpg`
+- **File name:** `47-walnut-library-wall.jpg`
 - **Where it appears:** Home, case study `/work/ledge-house/`, and as a small pill in a headline (services "From the first sketch to the last lamp")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -613,7 +613,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 48. Guest loft in the frame
 
-- **File name:** `guest-loft-in-the-frame.jpg`
+- **File name:** `48-guest-loft-in-the-frame.jpg`
 - **Where it appears:** Home, case study `/work/blue-hill-barn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -625,7 +625,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 49. Communal table
 
-- **File name:** `communal-table.jpg`
+- **File name:** `49-communal-table.jpg`
 - **Where it appears:** Home, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -637,7 +637,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 50. Kitchen wall of ash
 
-- **File name:** `kitchen-wall-of-ash.jpg`
+- **File name:** `50-kitchen-wall-of-ash.jpg`
 - **Where it appears:** Home, case study `/work/munjoy-hill-flat/`
 - **Aspect ratio and size:** 4:5, at least 3200 x 4000 px (the site exports it at 1200 x 1500)
 
@@ -649,7 +649,7 @@ Midjourney: add `--ar 4:5 --style raw`. Tools with a separate negative prompt: p
 
 ### 51. Living room, shingle walls
 
-- **File name:** `living-room-shingle-walls.jpg`
+- **File name:** `51-living-room-shingle-walls.jpg`
 - **Where it appears:** Home, case study `/work/peaks-island-cottage/`
 - **Aspect ratio and size:** 4:5, at least 3200 x 4000 px (the site exports it at 1200 x 1500)
 
@@ -661,7 +661,7 @@ Midjourney: add `--ar 4:5 --style raw`. Tools with a separate negative prompt: p
 
 ### 52. Boot room, slate floor
 
-- **File name:** `boot-room-slate-floor.jpg`
+- **File name:** `52-boot-room-slate-floor.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -673,7 +673,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 53. Primary suite
 
-- **File name:** `primary-suite.jpg`
+- **File name:** `53-primary-suite.jpg`
 - **Where it appears:** Home, case study `/work/ledge-house/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -685,7 +685,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 54. Dining under skylight
 
-- **File name:** `dining-under-skylight.jpg`
+- **File name:** `54-dining-under-skylight.jpg`
 - **Where it appears:** Home, case study `/work/ledge-house/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -697,7 +697,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 55. Barn at dusk
 
-- **File name:** `barn-at-dusk.jpg`
+- **File name:** `55-barn-at-dusk.jpg`
 - **Where it appears:** Home, case study `/work/blue-hill-barn/`, and as a small pill in a headline (home "Have a house in mind?")
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -709,7 +709,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 56. Glaze shelves
 
-- **File name:** `glaze-shelves.jpg`
+- **File name:** `56-glaze-shelves.jpg`
 - **Where it appears:** Home, case study `/work/blue-hill-barn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -721,7 +721,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 57. Morning queue
 
-- **File name:** `morning-queue.jpg`
+- **File name:** `57-morning-queue.jpg`
 - **Where it appears:** Home, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -733,7 +733,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 58. Pastry counter
 
-- **File name:** `pastry-counter.jpg`
+- **File name:** `58-pastry-counter.jpg`
 - **Where it appears:** Home, case study `/work/harbor-rye-bakery/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -745,7 +745,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 59. Bedroom alcove
 
-- **File name:** `bedroom-alcove.jpg`
+- **File name:** `59-bedroom-alcove.jpg`
 - **Where it appears:** Home, case study `/work/munjoy-hill-flat/`
 - **Aspect ratio and size:** 4:3, at least 4000 x 3000 px (the site exports it at 1600 x 1200)
 
@@ -757,7 +757,7 @@ Midjourney: add `--ar 4:3 --style raw`. Tools with a separate negative prompt: p
 
 ### 60. Fold-away desk
 
-- **File name:** `fold-away-desk.jpg`
+- **File name:** `60-fold-away-desk.jpg`
 - **Where it appears:** Home, case study `/work/munjoy-hill-flat/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -769,7 +769,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 61. Outdoor shower
 
-- **File name:** `outdoor-shower.jpg`
+- **File name:** `61-outdoor-shower.jpg`
 - **Where it appears:** Home, case study `/work/peaks-island-cottage/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -781,7 +781,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 62. Bunk nook
 
-- **File name:** `bunk-nook.jpg`
+- **File name:** `62-bunk-nook.jpg`
 - **Where it appears:** Home, case study `/work/peaks-island-cottage/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -793,7 +793,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 63. Mudroom bench and pegs
 
-- **File name:** `mudroom-bench-and-pegs.jpg`
+- **File name:** `63-mudroom-bench-and-pegs.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:4, at least 3000 x 4000 px (the site exports it at 1200 x 1600)
 
@@ -805,7 +805,7 @@ Midjourney: add `--ar 3:4 --style raw`. Tools with a separate negative prompt: p
 
 ### 64. Primary bedroom, morning
 
-- **File name:** `primary-bedroom-morning.jpg`
+- **File name:** `64-primary-bedroom-morning.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -817,7 +817,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 65. Bath with marble ledge
 
-- **File name:** `bath-with-marble-ledge.jpg`
+- **File name:** `65-bath-with-marble-ledge.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -829,7 +829,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 66. Window seat detail
 
-- **File name:** `window-seat-detail.jpg`
+- **File name:** `66-window-seat-detail.jpg`
 - **Where it appears:** Home, case study `/work/bayview-saltbox/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -841,7 +841,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 67. Breakfast room table
 
-- **File name:** `breakfast-room-table.jpg`
+- **File name:** `67-breakfast-room-table.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -853,7 +853,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 68. Kitchen island in pine
 
-- **File name:** `kitchen-island-in-pine.jpg`
+- **File name:** `68-kitchen-island-in-pine.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -865,7 +865,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 69. Carriage house bar
 
-- **File name:** `carriage-house-bar.jpg`
+- **File name:** `69-carriage-house-bar.jpg`
 - **Where it appears:** Home, case study `/work/the-alder-inn/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
@@ -877,7 +877,7 @@ Midjourney: add `--ar 3:2 --style raw`. Tools with a separate negative prompt: p
 
 ### 70. Screened porch in snow
 
-- **File name:** `screened-porch-in-snow.jpg`
+- **File name:** `70-screened-porch-in-snow.jpg`
 - **Where it appears:** Home, case study `/work/rangeley-lake-camp/`
 - **Aspect ratio and size:** 3:2, at least 4500 x 3000 px (the site exports it at 2400 x 1600)
 
