@@ -26,10 +26,10 @@ const count = (c: string) => projects.filter((p) => p.category === c).length;
       </div>
     </div>
 
-    <ul class="pgrid" data-pgrid data-preview-list>
+    <ul class="pgrid" data-pgrid>
       {projects.map((p, i) => (
         <li class="pcard" data-pcard data-category={p.category.toLowerCase()}>
-          <a href={url(`/work/${p.slug}`)} data-preview-item>
+          <a href={url(`/work/${p.slug}`)}>
             <Media tone={p.tone} label={p.images[0].label} ratio={['4/3', '4/5', '3/4', '16/10', '4/5', '4/3'][i % 6]} />
             <div class="pcard__row">
               <h2 class="pcard__title">{p.title}</h2>

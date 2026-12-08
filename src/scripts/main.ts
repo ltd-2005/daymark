@@ -67,34 +67,8 @@ if (!reduced) {
   });
 }
 
-// Buttons: the fill grows from the side the pointer entered
-$$('.btn').forEach((btn) => {
-  btn.addEventListener('pointerenter', (e) => {
-    const r = btn.getBoundingClientRect();
-    btn.style.setProperty('--fx', `${e.clientX - r.left}px`);
-    btn.style.setProperty('--fy', `${e.clientY - r.top}px`);
-  });
-  btn.addEventListener('pointerleave', (e) => {
-    const r = btn.getBoundingClientRect();
-    btn.style.setProperty('--fx', `${e.clientX - r.left}px`);
-    btn.style.setProperty('--fy', `${e.clientY - r.top}px`);
-  });
-});
-
-/* Magnetic elements */
+/* Pointer-only extras */
 if (finePointer && !reduced) {
-  $$('[data-magnetic]').forEach((el) => {
-    const strength = parseFloat(el.dataset.magnetic || '0.3');
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'elastic.out(1, 0.45)' });
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * strength);
-      yTo((e.clientY - (r.top + r.height / 2)) * strength);
-    });
-    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
-  });
-
   /* Tilt: surfaces lean toward the pointer */
   $$('[data-tilt]').forEach((el) => {
     gsap.set(el, { transformPerspective: 900, transformStyle: 'preserve-3d' });
@@ -550,7 +524,7 @@ function beforeAfterTabs() {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
     panels.forEach((p, k) => { p.hidden = k !== i; });
     if (focus) tabs[i].focus({ preventScroll: true });
-    if (tabRow) {
+    if (tabRow && tabRow.scrollWidth > tabRow.clientWidth) {
       const t = tabs[i];
       const left = t.offsetLeft - (tabRow.clientWidth - t.offsetWidth) / 2;
       tabRow.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
@@ -563,10 +537,12 @@ function beforeAfterTabs() {
     gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', delay: 0.2, onUpdate: () => (ba as any)._setPos?.(o.v) });
     gsap.fromTo($$('.bas__notes > *', panels[i]), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: EASE, stagger: 0.07, delay: 0.25 });
   };
+  const orient = () => tabRow?.setAttribute('aria-orientation', matchMedia('(min-width: 900px)').matches ? 'vertical' : 'horizontal');
+  orient(); addEventListener('resize', orient);
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => select(i));
     t.addEventListener('keydown', (e) => {
-      const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      const k = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
       if (k) { e.preventDefault(); select((i + k + tabs.length) % tabs.length, true); }
     });
   });
@@ -675,37 +651,6 @@ function quotes() {
   ScrollTrigger.create({ trigger: wrap, start: 'top 80%', end: 'bottom top', onToggle: (s) => (s.isActive ? restart() : clearInterval(timer)) });
 }
 
-/* Cursor-following preview for lists */
-function previews() {
-  const preview = $('[data-preview]');
-  const inner = $('[data-preview-inner]');
-  if (!preview || !inner || !finePointer) return;
-  const xTo = gsap.quickTo(preview, 'x', { duration: 0.7, ease: 'power3.out' });
-  const yTo = gsap.quickTo(preview, 'y', { duration: 0.7, ease: 'power3.out' });
-  const rTo = gsap.quickTo(preview, 'rotation', { duration: 0.9, ease: 'power3.out' });
-  let lastX = 0;
-  gsap.set(preview, { xPercent: -50, yPercent: -50, x: pointer.x, y: pointer.y });
-  addEventListener('pointermove', (e) => {
-    xTo(e.clientX + 30); yTo(e.clientY);
-    rTo(gsap.utils.clamp(-10, 10, (e.clientX - lastX) * 0.6)); lastX = e.clientX;
-  }, { passive: true });
-  $$('[data-preview-list]').forEach((list) => {
-    $$('[data-preview-item]', list).forEach((item) => {
-      item.addEventListener('pointerenter', () => {
-        if (list.matches('[data-pgrid]') && !list.classList.contains('is-list')) return;
-        const tpl = $('template', item) as HTMLTemplateElement | null;
-        if (!tpl) return;
-        const node = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
-        inner.appendChild(node);
-        gsap.fromTo(node, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'expo.out' });
-        while (inner.children.length > 3) inner.firstElementChild?.remove();
-        gsap.to(preview, { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' });
-      });
-    });
-    list.addEventListener('pointerleave', () => gsap.to(preview, { opacity: 0, scale: 0.6, duration: 0.4, ease: 'power3.out' }));
-  });
-}
-
 /* Closer and footer glows follow the pointer */
 function glows() {
   const closer = $('[data-closer]');
@@ -740,7 +685,12 @@ function glows() {
   $('[data-to-top]')?.addEventListener('click', () => scrollTo(0));
   fitFooterWord();
   let t = 0;
-  addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(fitFooterWord, 120); });
+  const refit = () => { clearTimeout(t); t = window.setTimeout(fitFooterWord, 80); };
+  addEventListener('resize', refit);
+  const row = $('.footer__word');
+  if (row && 'ResizeObserver' in window) { let w = 0; new ResizeObserver(([e]) => { const nw = Math.round(e.contentRect.width); if (nw !== w) { w = nw; refit(); } }).observe(row); }
+  (document as any).fonts?.addEventListener?.('loadingdone', refit);
+  addEventListener('load', refit);
 }
 
 /** Size the footer wordmark so mark + word fill the content width exactly, at any width or zoom. */
@@ -758,6 +708,17 @@ function fitFooterWord() {
   const size = Math.max(40, (avail - gap) / (wordW / 100 + 0.62) - 2);
   word.style.fontSize = `${size.toFixed(2)}px`;
   mark.style.width = `${(size * 0.62).toFixed(2)}px`;
+  // Correct for rounding or a font that measures differently: shrink until the glyphs sit inside the row
+  const range = document.createRange(); range.selectNodeContents(word);
+  const right = Math.max(...Array.from(range.getClientRects()).map((r) => r.right), word.getBoundingClientRect().right);
+  const inner = row.getBoundingClientRect().right - parseFloat(cs.paddingRight);
+  const markLeft = mark.getBoundingClientRect().left, innerLeft = row.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
+  const over = Math.max(0, right - inner) + Math.max(0, innerLeft - markLeft);
+  if (over > 0.5) {
+    const k = (avail - over - 2) / avail;
+    word.style.fontSize = `${(size * k).toFixed(2)}px`;
+    mark.style.width = `${(size * k * 0.62).toFixed(2)}px`;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1284,6 +1245,27 @@ function extraReveals() {
 }
 
 
+/* Material palette: swatches lean toward the pointer like cards, with a soft glare */
+function swatchCards() {
+  if (reduced || !finePointer) return;
+  $$('.swatch').forEach((sw) => {
+    const chip = $('.swatch__chip', sw);
+    if (!chip) return;
+    const rx = gsap.quickTo(chip, 'rotationX', { duration: 0.9, ease: 'power3.out' });
+    const ry = gsap.quickTo(chip, 'rotationY', { duration: 0.9, ease: 'power3.out' });
+    const sc = gsap.quickTo(chip, 'scale', { duration: 0.9, ease: 'power3.out' });
+    sw.addEventListener('pointermove', (e) => {
+      const r = chip.getBoundingClientRect();
+      const nx = gsap.utils.clamp(0, 1, (e.clientX - r.left) / r.width), ny = gsap.utils.clamp(0, 1, (e.clientY - r.top) / r.height);
+      ry((nx - 0.5) * 18); rx(-(ny - 0.5) * 18); sc(1.03);
+      chip.style.setProperty('--gx', `${(nx * 100).toFixed(1)}%`);
+      chip.style.setProperty('--gy', `${(ny * 100).toFixed(1)}%`);
+      chip.style.setProperty('--go', '1');
+    });
+    sw.addEventListener('pointerleave', () => { rx(0); ry(0); sc(1); chip.style.setProperty('--go', '0'); });
+  });
+}
+
 async function boot() {
   try { sessionStorage.removeItem('dm-expand'); } catch {}
   // Photos fade in once loaded (the hero included, so it is ready under the loader)
@@ -1299,7 +1281,6 @@ async function boot() {
   quotes();
   forms();
   faq();
-  previews();
   glows();
   workIndex();
   const fontsReady = (document as any).fonts?.ready ?? Promise.resolve();
@@ -1317,6 +1298,7 @@ async function boot() {
   caseStudy();
   extras();
   extraReveals();
+  swatchCards();
   wall();
   lightbox();
   await runLoader();

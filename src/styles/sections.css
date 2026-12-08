@@ -245,8 +245,11 @@
 .cs-palette { padding-block: var(--section); display: grid; gap: 2rem; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .swatch { display: grid; gap: 0.8rem; }
-.swatch__chip { aspect-ratio: 3/4; border-radius: var(--radius); background: var(--c); transition: transform 0.8s var(--ease-out), border-radius 0.8s var(--ease-out); transform-origin: bottom; box-shadow: inset 0 0 0 1px var(--line); }
-.swatch:hover .swatch__chip { transform: scaleY(1.06); border-radius: 50vw 50vw var(--radius) var(--radius); }
+.swatch { perspective: 900px; }
+.swatch__chip { position: relative; display: block; aspect-ratio: 3/4; border-radius: var(--radius); background: var(--c); overflow: hidden; transform-style: preserve-3d; box-shadow: inset 0 0 0 1px var(--line), 0 0 0 rgb(10 16 14 / 0); transition: box-shadow 0.8s var(--ease-out); will-change: transform; }
+.swatch__chip::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: var(--go, 0); transition: opacity 0.6s var(--ease-out);
+  background: radial-gradient(70% 55% at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.1) 45%, transparent 75%), linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.12) 48%, transparent 62%); mix-blend-mode: soft-light; }
+.swatch:hover .swatch__chip { box-shadow: inset 0 0 0 1px var(--line), 0 24px 40px -18px rgb(10 16 14 / 0.45); }
 .swatch__name { font-weight: 480; }
 .ba { position: relative; aspect-ratio: 16/9; border-radius: var(--radius); overflow: hidden; touch-action: pan-y; user-select: none; cursor: ew-resize; }
 .ba__layer { position: absolute; inset: 0; }
@@ -841,3 +844,29 @@ body.is-inverted {
 .media--flying-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(10 16 14 / 0.25), transparent 30%, transparent 50%, rgb(10 16 14 / 0.6)); }
 .is-expanded .cs-hero__media .media img { transition: none; }
 .cs-hero__media .ph__label, .cs-next .ph__label { left: auto; right: 7%; bottom: 6%; width: auto; text-align: right; }
+
+.filter, .filter__pill { border-radius: calc(var(--pill) - 0.35rem); }
+.views button { border-radius: calc(var(--pill) - 0.35rem); }
+.closer__orb-fill { border-radius: inherit; }
+
+/* How a project runs: the active title eases out wider, bolder and a little larger.
+   Size uses transform so nothing below moves; width and weight use the variable font axes. */
+.step__name { justify-self: start; transform-origin: 0 80%; transition: opacity 0.8s var(--ease-out), font-weight 0.9s var(--ease-out), font-stretch 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+.step.is-on .step__name { font-weight: 580; font-stretch: 125%; transform: scale(1.07); }
+.steps--static .step__name { transform: none; }
+
+/* Before and after: houses in a vertical list beside the slider */
+.bas__tab { justify-content: space-between; }
+@media (min-width: 900px) {
+  .bas { grid-template-columns: repeat(12, 1fr); column-gap: 1.25rem; }
+  .bas__head { grid-column: 1 / -1; }
+  .bas__stage { grid-column: 1 / 10; grid-row: 2; }
+  .bas__tabs { grid-column: 10 / -1; grid-row: 2; align-self: start; flex-direction: column; flex-wrap: nowrap; gap: 0; overflow: visible; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .bas__tab { width: 100%; padding: 0.95rem 0.9rem; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); font-size: 1rem; text-align: left; position: relative; transition: background-color 0.3s var(--ease-out), color 0.3s var(--ease-out), padding 0.5s var(--ease-out), border-radius 0.3s; }
+  .bas__tab:hover { box-shadow: none; padding-left: 1.2rem; }
+  .bas__tab[aria-selected='true'] { border-radius: var(--pill); border-bottom-color: transparent; padding-left: 1.2rem; }
+  .bas__tab:has(+ .bas__tab[aria-selected='true']) { border-bottom-color: transparent; }
+  .bas__panel { grid-template-columns: 1fr 1fr auto; column-gap: 2rem; }
+  .bas__panel .ba { grid-column: 1 / -1; }
+  .bas__notes { grid-column: 1 / -1; grid-template-columns: 1fr 1fr auto; column-gap: 2rem; align-items: end; }
+}
