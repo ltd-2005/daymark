@@ -812,8 +812,8 @@ body.is-inverted {
 .wall__view::before { top: 0; background: linear-gradient(var(--bg), transparent); }
 .wall__view::after { bottom: 0; background: linear-gradient(transparent, var(--bg)); }
 .wall__board { position: absolute; top: 0; left: 0; display: flex; gap: clamp(1rem, 1.6vw, 1.6rem); padding: clamp(2rem, 6vh, 4rem) clamp(2rem, 4vw, 4rem); width: max-content; }
-.wall__col { display: grid; gap: clamp(1rem, 1.6vw, 1.6rem); align-content: start; width: clamp(200px, 17vw, 300px); margin-top: calc(var(--col) * 37px % 160px); }
-.wall__col:nth-child(even) { margin-top: 9rem; }
+.wall__col { display: grid; gap: clamp(1rem, 1.6vw, 1.6rem); align-content: start; width: calc(var(--w) * clamp(10px, 1vw, 17px)); margin-top: calc(var(--mt) * 1rem); }
+.wall__tile--arch, .wall__tile--arch::after { border-radius: 50vw 50vw var(--radius) var(--radius) / 50vw 50vw var(--radius) var(--radius); }
 .wall__tile { position: relative; display: block; border-radius: var(--radius); }
 .wall__tile .media { transition: transform 0.9s var(--ease-out), filter 0.6s var(--ease-out); }
 .wall__tile:hover .media { transform: scale(1.03); }
@@ -830,8 +830,7 @@ body.is-inverted {
   .wall__view::-webkit-scrollbar { display: none; }
   .wall__view::before, .wall__view::after { display: none; }
   .wall__board { position: static; padding: 0 var(--gutter); }
-  .wall__col { width: 62vw; margin-top: 0 !important; scroll-snap-align: start; }
-  .wall__col:nth-child(even) { margin-top: 2.5rem !important; }
+  .wall__col { width: calc(30vw + var(--w) * 1.6vw); margin-top: calc(var(--mt) * 0.3rem); scroll-snap-align: start; }
   .wall__cap { opacity: 1; transform: none; }
   .wall__tile::after { opacity: 1; }
 }
