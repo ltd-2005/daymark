@@ -31,6 +31,7 @@ When you replace a photo that is already live, give the new file a new name (and
 ## Editing content
 
 - Projects: `src/data/projects.ts` (each entry becomes a case study page; `showcase` holds each project's history, before and after, style and story)
+- Project page details (client, brief, numbers, rooms, timeline, specification, team and partners): `src/data/details.ts`. Rooms are listed in the same order as each project's images.
 - Team, services, process, materials, FAQs and journal posts: `src/data/content.ts`
 - Studio name, address, phone and email: `src/data/site.ts`
 
@@ -40,4 +41,5 @@ When you replace a photo that is already live, give the new file a new name (and
 - Motion respects `prefers-reduced-motion`. Light and dark themes follow the visitor's system setting and can be switched in the nav.
 - No faces or portraits: photos with people show them far away or facing away, never blurred.
 - Corner rule: 6 px panels and photos, 12 px buttons and chips; the arched window is the brand shape and keeps its curve.
+- Motion: sections reveal in the manner of Halvard Studio. Heading lines rise from a mask, text fades up, photos wipe open from varying sides, hairlines draw and quotes slide in word by word. Selecting a photo that links to a project grows it into that project's header.
 - Brand files: `public/favicon.svg` (the mark) and `public/brand/`.

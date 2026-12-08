@@ -47,7 +47,7 @@ export const projects: Project[] = [
     chapters: [
       {
         heading: 'Keeping the center',
-        body: 'Saltboxes are built around a central chimney. Rather than remove it, we wrapped it in a limewashed plaster that changes colour through the day and built the new stair around it.',
+        body: 'Saltboxes are built around a central chimney. Rather than remove it, we wrapped it in a limewashed plaster that changes color through the day and built the new stair around it.',
       },
       {
         heading: 'A kitchen that faces the water',
@@ -194,7 +194,7 @@ export const projects: Project[] = [
     chapters: [
       {
         heading: 'Softening concrete',
-        body: 'Heavy wool rugs, oiled walnut and deep upholstered seating sit against the concrete so that the house feels warm even on grey days.',
+        body: 'Heavy wool rugs, oiled walnut and deep upholstered seating sit against the concrete so that the house feels warm even on gray days.',
       },
       {
         heading: 'Dog-proof, not dog-themed',
@@ -563,7 +563,7 @@ export const showcase: Record<string, Showcase> = {
     },
     story: [
       'Imogen Barrows bought the inn with a clear idea and a hard deadline: open for Memorial Day, eleven months away. We worked floor by floor so the builder never had more than one level torn up.',
-      'Each floor takes its colours from what you see out of its windows. Guests started booking floors, not rooms, within the first summer.',
+      'Each floor takes its colors from what you see out of its windows. Guests started booking floors, not rooms, within the first summer.',
     ],
   },
   'bayview-saltbox': {

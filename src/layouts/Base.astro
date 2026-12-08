@@ -40,6 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           d.dataset.theme = t;
           if (sessionStorage.getItem('dm-seen')) d.classList.add('is-seen');
           if (sessionStorage.getItem('dm-curtain')) d.classList.add('is-curtained');
+          if (sessionStorage.getItem('dm-expand')) d.classList.add('is-expanded');
         } catch (e) { d.dataset.theme = 'light'; }
         d.classList.add('js');
       })();

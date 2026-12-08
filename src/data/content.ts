@@ -151,7 +151,7 @@ export const posts: Post[] = [
     excerpt: 'Maine gets nine hours of daylight in midwinter. Here is how we plan rooms around that.',
     tone: 'fog',
     body: [
-      { text: 'Most rooms are photographed in July. Most of the time in Maine, they are lived in under a low grey sky, with the sun setting before four. We start every project by asking where the winter light falls.' },
+      { text: 'Most rooms are photographed in July. Most of the time in Maine, they are lived in under a low gray sky, with the sun setting before four. We start every project by asking where the winter light falls.' },
       { heading: 'Follow the sun, not the street', text: 'In older houses, the formal rooms often face the road and the kitchen faces whatever is left. We often swap them, so the room you use at breakfast catches the morning light.' },
       { heading: 'Layer the lamps', text: 'One overhead light makes a room feel like an office at four in the afternoon. We plan at least three light sources in every room, at different heights, on dimmers.' },
       { heading: 'Warm the surfaces', text: 'Wool, oak, limewash and linen hold warmth visually in a way that white paint and glossy tile do not. Even in a modern house, we bring in one or two soft, warm materials per room.' },
@@ -189,14 +189,14 @@ export const posts: Post[] = [
     slug: 'paint-that-survives-march',
     title: 'Paint that survives March',
     date: '2026-06-09',
-    topic: 'Colour',
+    topic: 'Color',
     minutes: 4,
-    excerpt: 'Whites that turn blue, greys that turn dead. Choosing colours for northern light.',
+    excerpt: 'Whites that turn blue, grays that turn dead. Choosing colors for northern light.',
     tone: 'tide',
     body: [
       { text: 'Northern light is cool and changes fast. A white that looks crisp in the showroom can turn blue and cold on a March afternoon in Bath.' },
-      { heading: 'Test on site, at four', text: 'We paint large samples on two walls and look at them at breakfast and again at four in the afternoon, on a grey day if we can.' },
-      { heading: 'Lean warm, but not yellow', text: 'Most of our whites have a little red or ochre in them. Greys carry a hint of green so they stay alive under an overcast sky.' },
+      { heading: 'Test on site, at four', text: 'We paint large samples on two walls and look at them at breakfast and again at four in the afternoon, on a gray day if we can.' },
+      { heading: 'Lean warm, but not yellow', text: 'Most of our whites have a little red or ochre in them. Grays carry a hint of green so they stay alive under an overcast sky.' },
     ],
   },
 ];
