@@ -52,7 +52,7 @@ export const services = [
   },
   {
     slug: 'furnishing',
-    title: 'Furnishing and styling',
+    title: 'Furnishing',
     short: 'For finished houses that need furniture, rugs, lighting and art.',
     body: 'We design a furniture plan, source pieces from makers and dealers, and install everything in one visit, down to the books on the shelves.',
     includes: ['Furniture plan and moodboards', 'Sourcing from Maine makers', 'Window treatments and rugs', 'One-visit install'],
