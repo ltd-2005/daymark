@@ -383,9 +383,9 @@ Photorealistic editorial interior photograph for the portfolio of Daymark, a hig
 
 Midjourney: add `--ar 5:4 --style raw`. Tools with a separate negative prompt: paste the sentence that begins with "Avoid" there too.
 
-### 30. Service: furnishing and styling
+### 30. Service: furnishing
 
-- **File name:** `furnishing-and-styling-example-room.jpg`
+- **File name:** `furnishing-example-room.jpg`
 - **Where it appears:** Services
 - **Aspect ratio and size:** 5:4, at least 4000 x 3200 px (the site exports it at 1600 x 1280)
 
