@@ -424,8 +424,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'Paneling painted salt white, the porch reopened and one long sofa facing the water.',
     },
     story: [
-      'Maren had been back in Maine for six months when Gwen called. The brief fit on a napkin: make it light, make it easy, and have it ready by the Fourth of July.',
-      'Every piece had to fit through a cottage door after a ferry ride, so the whole house was planned around what two people can carry. That constraint became the studio’s habit: design for how a thing arrives, not only how it looks once it is there.',
+      'Maren had been back in Maine for six months when Gwen called. The brief fit on a napkin: make it light, make it easy, and **have it ready by the Fourth of July**.',
+      'Every piece had to fit through a cottage door after a ferry ride, so the whole house was planned around what two people can carry. That constraint became the studio’s habit: **design for how a thing arrives**, not only how it looks once it is there.',
     ],
   },
   'munjoy-hill-flat': {
@@ -447,8 +447,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'One room the width of the house, the window whole again and books on three walls.',
     },
     story: [
-      'The client measured his library before our first meeting: 31 shelf-feet of paperbacks, 18 of atlases and charts. Those numbers set the plan.',
-      'This was the project where we learned to draw joinery first and rooms second. It is still one of the smallest homes we have worked on, and one of the most photographed.',
+      'The client measured his library before our first meeting: **31 shelf-feet of paperbacks, 18 of atlases and charts**. Those numbers set the plan.',
+      'This was the project where we learned to **draw joinery first and rooms second**. It is still one of the smallest homes we have worked on, and one of the most photographed.',
     ],
   },
   'harbor-rye-bakery': {
@@ -470,8 +470,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'Pressed tin uncovered, the bake floor behind glass and the line moving along the wall.',
     },
     story: [
-      'We spent two mornings at the bakers’ old space at 5 a.m. with a stopwatch, timing how long the line took and where people stood while they waited.',
-      'The plan followed what we saw. The oven sits where the street can see it, and the counter runs along the wall so the queue never blocks the door. It taught us to design hospitality rooms around the busiest ten minutes of the day.',
+      'We spent two mornings at the bakers’ old space at 5 a.m. with a stopwatch, **timing how long the line took** and where people stood while they waited.',
+      'The plan followed what we saw. The oven sits where the street can see it, and the counter runs along the wall so the queue never blocks the door. It taught us to design hospitality rooms around **the busiest ten minutes of the day**.',
     ],
   },
   'blue-hill-barn': {
@@ -494,7 +494,7 @@ export const showcase: Record<string, Showcase> = {
     },
     story: [
       'The client throws pots, so the studio had to take clay dust, water and a kiln. The guest loft above had to feel nothing like a workshop.',
-      'Our answer was a box inside a barn. It meant every beam stayed visible, and it gave us a rule we have used in every renovation since: leave the old structure honest and make the new parts quiet.',
+      'Our answer was **a box inside a barn**. It meant every beam stayed visible, and it gave us a rule we have used in every renovation since: **leave the old structure honest and make the new parts quiet**.',
     ],
   },
   'ledge-house': {
@@ -516,8 +516,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'Wool rugs, a long walnut bench under the glass and a sofa the dogs are allowed on.',
     },
     story: [
-      'The house photographed beautifully empty, which was the problem. The owners told us it felt like visiting a gallery after closing time.',
-      'We added weight rather than objects: deep rugs to soften the sound, timber that will darken with use and lamps at sitting height. It is the project that taught us how to warm up modern architecture without fighting it.',
+      'The house photographed beautifully empty, which was the problem. The owners told us it **felt like visiting a gallery after closing time**.',
+      '**We added weight rather than objects**: deep rugs to soften the sound, timber that will darken with use and lamps at sitting height. It is the project that taught us how to warm up modern architecture without fighting it.',
     ],
   },
   'rangeley-lake-camp': {
@@ -539,8 +539,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'The same pine, cleaned and oiled, a rebuilt hearth and a sofa long enough to sleep on.',
     },
     story: [
-      'Winterising a summer camp usually means losing it behind drywall. We numbered every pine board, took the walls down, insulated and put the boards back in the same order.',
-      'The family now spends school holidays there. The boot room by the door, with heated floors and forty pegs, is the room they mention first.',
+      'Winterising a summer camp usually means losing it behind drywall. **We numbered every pine board**, took the walls down, insulated and put the boards back in the same order.',
+      'The family now spends school holidays there. The boot room by the door, with heated floors and **forty pegs**, is the room they mention first.',
     ],
   },
   'the-alder-inn': {
@@ -562,8 +562,8 @@ export const showcase: Record<string, Showcase> = {
       now: 'The fireplace reopened, pine floors back and deep chairs facing the fire.',
     },
     story: [
-      'Imogen Barrows bought the inn with a clear idea and a hard deadline: open for Memorial Day, eleven months away. We worked floor by floor so the builder never had more than one level torn up.',
-      'Each floor takes its colors from what you see out of its windows. Guests started booking floors, not rooms, within the first summer.',
+      'Imogen Barrows bought the inn with a clear idea and a hard deadline: **open for Memorial Day, eleven months away**. We worked floor by floor so the builder never had more than one level torn up.',
+      'Each floor takes its colors from what you see out of its windows. Guests started **booking floors, not rooms**, within the first summer.',
     ],
   },
   'bayview-saltbox': {
@@ -586,7 +586,7 @@ export const showcase: Record<string, Showcase> = {
     },
     story: [
       'The Whitcombs fell for the house and then spent a winter in it. They loved the low rooms and hated cooking with their backs to the only view.',
-      'Ten years of old Maine houses told us what to keep. The chimney stayed at the center, the stair wraps around it and the kitchen faces the boats. It is the project that sums up how we work now.',
+      'Ten years of old Maine houses told us what to keep. **The chimney stayed at the center**, the stair wraps around it and **the kitchen faces the boats**. It is the project that sums up how we work now.',
     ],
   },
 };

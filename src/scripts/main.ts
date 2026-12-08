@@ -255,6 +255,92 @@ function setupReveals() {
 }
 
 /* --------------------------------------------------------------------------
+   Typewriter paragraphs and image pills
+   A thin cursor glides along each line, leaving the text behind it, then
+   swings down to the start of the next line.
+   -------------------------------------------------------------------------- */
+function typeIn(el: HTMLElement) {
+  const split = SplitText.create(el, { type: 'lines', linesClass: 'tw-line', autoSplit: false }) as unknown as Split;
+  const lines = split.lines as HTMLElement[];
+  const host = el.getBoundingClientRect();
+  const cursor = document.createElement('span');
+  cursor.className = 'tw-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  el.appendChild(cursor);
+
+  const info = lines.map((line) => {
+    const r = line.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(line);
+    const text = range.getBoundingClientRect();
+    return { top: r.top - host.top, height: r.height, width: Math.max(8, Math.ceil(text.right - r.left) + 3) };
+  });
+  const total = info.reduce((a, b) => a + b.width, 0);
+  const speed = Math.max(finePointer ? 900 : 760, total / 3.4); // px per second, long passages speed up
+
+  gsap.set(lines, { '--x': '0px', opacity: 0, yPercent: 16 });
+  gsap.set(el, { opacity: 1 });
+  gsap.set(cursor, { x: 0, y: info[0].top, height: info[0].height * 0.86, opacity: 0 });
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      cursor.remove();
+      split.revert();
+      el.classList.add('is-typed');
+    },
+  });
+  tl.to(cursor, { opacity: 1, duration: 0.18, ease: 'power1.out' });
+  info.forEach((n, i) => {
+    const d = n.width / speed;
+    tl.to(lines[i], { opacity: 1, yPercent: 0, duration: 0.55, ease: 'power3.out' }, '<');
+    tl.to(lines[i], { '--x': `${n.width}px`, duration: d, ease: 'none' }, '<');
+    tl.to(cursor, { x: n.width, duration: d, ease: 'none' }, '<');
+    const next = info[i + 1];
+    if (next) {
+      tl.to(cursor, { x: 0, y: next.top, height: next.height * 0.86, duration: 0.2, ease: 'power2.inOut' });
+    }
+  });
+  tl.to(cursor, { opacity: 0, duration: 0.4, ease: 'power1.in' }, '+=0.15');
+}
+
+function typewriter() {
+  if (reduced) return;
+  $$('[data-type]').forEach((el) => {
+    gsap.set(el, { opacity: 0 });
+    ScrollTrigger.create({ trigger: el, start: 'top 86%', once: true, onEnter: () => typeIn(el) });
+  });
+}
+
+const PILL_HIDDEN = 'inset(0% 100% 0% 0% round 12px)';
+function pillsIn(pills: Element[], delay = 0) {
+  if (!pills.length) return;
+  pills.forEach((p, i) => {
+    const media = $('img, .ph', p as HTMLElement);
+    gsap.to(p, { clipPath: 'inset(0% 0% 0% 0% round 12px)', duration: 1.1, ease: 'expo.inOut', delay: delay + i * 0.14, clearProps: 'clipPath' });
+    if (media) gsap.fromTo(media, { scale: 1.35 }, { scale: 1, duration: 1.5, ease: EASE, delay: delay + i * 0.14 });
+  });
+}
+
+function pills() {
+  if (reduced) return;
+  $$('.pimg').forEach((p) => gsap.set(p, { clipPath: PILL_HIDDEN }));
+  // Pills in a split heading follow that heading's own reveal; the rest wait for scroll
+  $$('[data-split]').forEach((h) => {
+    const mine = $$('.pimg', h);
+    if (!mine.length || h.closest('[data-hero]')) return;
+    ScrollTrigger.create({ trigger: h, start: 'top 88%', once: true, onEnter: () => pillsIn(mine, 0.3) });
+  });
+  $$('.pimg').filter((p) => !p.closest('[data-split], [data-intro-split]')).forEach((p) => {
+    ScrollTrigger.create({ trigger: p, start: 'top 92%', once: true, onEnter: () => pillsIn([p], 0.1) });
+  });
+}
+
+function introPills() {
+  if (reduced) return;
+  $$('[data-intro-split]').forEach((h, i) => pillsIn($$('.pimg', h), 0.45 + i * 0.1));
+}
+
+/* --------------------------------------------------------------------------
    Home: hero window opens into the room
    -------------------------------------------------------------------------- */
 function heroIntro() {
@@ -1289,6 +1375,8 @@ async function boot() {
   fitHeroTitle();
   prepareIntro();
   setupReveals();
+  typewriter();
+  pills();
   heroScroll();
   workPan();
   years();
@@ -1305,6 +1393,7 @@ async function boot() {
   await runCurtain();
   heroIntro();
   pageIntro();
+  introPills();
   ScrollTrigger.refresh();
   loadAhead();
 }
