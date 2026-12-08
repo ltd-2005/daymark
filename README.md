@@ -1,5 +1,7 @@
 # Northlight Interiors
 
+**Live site: https://ltd-2005.github.io/northlight/**
+
 Website for Northlight, an interior design studio in Portland, Maine. Built with [Astro](https://astro.build), [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering).
 
 ## Run it locally
