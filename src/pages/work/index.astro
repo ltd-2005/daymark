@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import Icon from '../../components/Icon.astro';
+import { projects, categories } from '../../data/projects';
+import { url } from '../../lib/url';
+const count = (c: string) => projects.filter((p) => p.category === c).length;
+---
+<Base title="Work" description="Homes, renovations and hospitality interiors across Maine by Daymark." page="work">
+  <header class="page-head wrap" data-page-intro>
+    <h1 class="display" data-intro-split>Houses, camps <em>and inns.</em></h1>
+    <p class="lede" data-intro-fade>Eight recent projects from the coast to the western mountains. Filter by type, or switch to a list.</p>
+  </header>
+
+  <section class="wrap">
+    <div class="work-tools" data-intro-fade>
+      <div class="filters" role="group" aria-label="Filter projects">
+        <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All<sup>{projects.length}</sup></button>
+        {categories.map((c) => (
+          <button class="filter" type="button" data-filter={c.toLowerCase()} aria-pressed="false">{c}<sup>{count(c)}</sup></button>
+        ))}
+      </div>
+      <div class="views" role="group" aria-label="Layout">
+        <button type="button" data-view="grid" aria-pressed="true" aria-label="Grid view"><Icon name="squares" /></button>
+        <button type="button" data-view="list" aria-pressed="false" aria-label="List view"><Icon name="rows" /></button>
+      </div>
+    </div>
+
+    <ul class="pgrid" data-pgrid data-preview-list>
+      {projects.map((p, i) => (
+        <li class="pcard" data-pcard data-category={p.category.toLowerCase()}>
+          <a href={url(`/work/${p.slug}`)} data-preview-item>
+            <Media tone={p.tone} label={p.images[0].label} ratio={['4/3', '4/5', '3/4', '16/10', '4/5', '4/3'][i % 6]} />
+            <div class="pcard__row">
+              <h2 class="pcard__title">{p.title}</h2>
+              <span class="meta">{p.category}, {p.year}</span>
+              <span class="pcard__extra meta">{p.town}</span>
+              <span class="pcard__extra pcard__extra--year meta">{p.year}</span>
+            </div>
+            <p class="pcard__summary">{p.summary}</p>
+            <template><Media tone={p.tone} label={p.title} ratio="4/5" reveal={false} parallax={false} showLabel={false} /></template>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="empty" data-empty hidden>No projects in this category yet. <button class="link" type="button" data-filter="all">Show all projects</button></p>
+  </section>
+</Base>

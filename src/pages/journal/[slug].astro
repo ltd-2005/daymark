@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import Button from '../../components/Button.astro';
+import { posts } from '../../data/content';
+export function getStaticPaths() {
+  return posts.map((p, i) => ({ params: { slug: p.slug }, props: { post: p, next: posts[(i + 1) % posts.length] } }));
+}
+const { post, next } = Astro.props;
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+<Base title={post.title} description={post.excerpt} page="article">
+  <header class="page-head wrap" data-page-intro>
+    <p class="meta" data-intro-fade>{post.topic}, {fmt(post.date)}, {post.minutes} min read</p>
+    <h1 class="display" data-intro-split>{post.title}</h1>
+  </header>
+  <div class="wrap">
+    <Media tone={post.tone} label={`Article image: ${post.title}`} ratio="21/9" />
+  </div>
+  <article class="article wrap" data-article>
+    <aside class="article__aside">
+      <svg class="progress-ring" viewBox="0 0 56 56" data-read-progress aria-hidden="true">
+        <circle class="bg" cx="28" cy="28" r="26" pathLength="1" />
+        <circle class="fg" cx="28" cy="28" r="26" pathLength="1" />
+      </svg>
+      <p class="meta">Written by Maren Hale</p>
+    </aside>
+    <div class="article__body">
+      {post.body.map((b) => (
+        <>
+          {b.heading && <h2 data-reveal>{b.heading}</h2>}
+          <p data-reveal>{b.text}</p>
+        </>
+      ))}
+      <div data-reveal style="margin-top:2rem"><Button href={`/journal/${next.slug}`} variant="line" icon="arrowRight">Next: {next.title}</Button></div>
+    </div>
+  </article>
+</Base>

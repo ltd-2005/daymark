@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import Button from '../components/Button.astro';
+---
+<Base title="Page not found" page="404">
+  <section class="nf wrap">
+    <div class="nf__inner">
+      <Mark id="nf-mark" />
+      <h1 class="h2">This room is empty.</h1>
+      <p class="lede">The page you were looking for has moved or never existed.</p>
+      <Button href="/" icon="arrowRight">Back to the homepage</Button>
+    </div>
+  </section>
+</Base>

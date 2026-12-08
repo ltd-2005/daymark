@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import Button from '../components/Button.astro';
+import { team } from '../data/content';
+import { cta } from '../data/site';
+---
+<Base title="Studio" description="Daymark is a five-person interior design studio in Portland, Maine, founded by Maren Hale in 2014." page="studio">
+  <header class="page-head wrap studio-hero" data-page-intro>
+    <div>
+      <h1 class="display" data-intro-split>Five people, one old <em>chandlery.</em></h1>
+      <p class="lede" data-intro-fade style="margin-top:1.6rem">We work from a converted ship chandlery on Danforth Street, a few minutes’ walk from the ferry terminal.</p>
+    </div>
+    <div class="studio-hero__imgs" data-intro-fade>
+      <div data-tilt><Media tone="fog" label="Studio interior, worktables" ratio="3/4" shape="arch" /></div>
+      <div data-tilt><Media tone="spruce" label="Sample library wall" ratio="3/4" /></div>
+    </div>
+  </header>
+
+  <section class="story wrap">
+    <div class="story__sticky">
+      <h2 class="h2" data-split>Why Daymark</h2>
+    </div>
+    <div class="story__text">
+      <p data-reveal>A daymark is the painted marker on a rock or tower that sailors steer by in daylight. On the Maine coast you see them everywhere: simple shapes, chosen to be read at a glance.</p>
+      <p data-reveal>Maren Hale started the studio in 2014 after ten years in Boston architecture offices. She wanted to design houses for the way people in Maine actually live: long winters, muddy boots, short bright summers and a lot of time at home.</p>
+      <p data-reveal>We keep the studio small on purpose. About a dozen projects a year means every client works with the same two or three people from the first visit to the day the last lamp goes in.</p>
+    </div>
+  </section>
+
+  <section class="values wrap">
+    <article class="value spot" data-reveal>
+      <h3 class="h3">Light first</h3>
+      <p>Every plan starts with where the sun falls in February. Layouts, colours and lamps follow from that.</p>
+    </article>
+    <article class="value spot" data-reveal>
+      <h3 class="h3">Made close by</h3>
+      <p>We buy from Maine makers and mills wherever we can, and we know most of them by name.</p>
+    </article>
+    <article class="value spot" data-reveal>
+      <h3 class="h3">Built to be used</h3>
+      <p>Dogs, kids, salt air and wet boots are part of the brief. We choose materials that get better with wear.</p>
+    </article>
+  </section>
+
+  <section class="team wrap">
+    <div class="team__head">
+      <h2 class="h2" data-split>The people</h2>
+    </div>
+    <ul class="team__grid">
+      {team.map((m, i) => (
+        <li class="member" tabindex="0">
+          <div data-tilt><Media tone={m.tone} label={`Portrait: ${m.name}`} ratio="4/5" shape={i === 0 ? 'arch' : 'rect'} /></div>
+          <h3 class="member__name">{m.name}</h3>
+          <p class="meta">{m.role}</p>
+          <p class="member__bio">{m.bio}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="press wrap">
+    <h2 class="h2" data-split>In print</h2>
+    <div class="press__list">
+      <article class="press__item spot" data-reveal><strong>Maine Home + Design</strong><p class="body">Bayview Saltbox, feature, autumn 2025</p></article>
+      <article class="press__item spot" data-reveal><strong>Down East</strong><p class="body">The Alder Inn, “Where to stay”, summer 2025</p></article>
+      <article class="press__item spot" data-reveal><strong>Remodelista</strong><p class="body">Rangeley Lake Camp, house tour, 2024</p></article>
+      <article class="press__item spot" data-reveal><strong>Portland Press Herald</strong><p class="body">Harbor Rye Bakery opening, 2023</p></article>
+    </div>
+  </section>
+
+  <section class="wrap" style="display:flex;justify-content:center;">
+    <Button href="/contact">{cta.contact}</Button>
+  </section>
+</Base>

@@ -1,0 +1,25 @@
+---
+/**
+ * The Daymark mark: an arched window framing first light over the water.
+ * A daymark is the painted navigation marker on the Maine coast, read by daylight.
+ * Parts are classed so the loader and hover states can animate them.
+ */
+interface Props { class?: string; title?: string; id?: string }
+const { class: cls = '', title, id = 'dm' } = Astro.props;
+---
+<svg class:list={['mark', cls]} viewBox="0 0 48 60" role={title ? 'img' : undefined} aria-hidden={title ? undefined : 'true'} aria-label={title}>
+  <defs>
+    <mask id={`${id}-water`}>
+      <rect x="0" y="0" width="48" height="60" fill="#fff" />
+      <rect class="mark__ray mark__ray--1" x="11" y="43.2" width="26" height="2.1" rx="1.05" fill="#000" />
+      <rect class="mark__ray mark__ray--2" x="15.5" y="48.4" width="17" height="2.1" rx="1.05" fill="#000" />
+      <rect class="mark__ray mark__ray--3" x="20" y="53.6" width="8" height="2.1" rx="1.05" fill="#000" />
+    </mask>
+    <clipPath id={`${id}-sky`}><rect x="0" y="0" width="48" height="38" /></clipPath>
+  </defs>
+  <path class="mark__frame" d="M3.6 58.4V24.4a20.4 20.4 0 0 1 40.8 0v34" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="butt" pathLength="1" />
+  <g clip-path={`url(#${id}-sky)`}>
+    <path class="mark__sun" d="M14.2 37.6a9.8 9.8 0 0 1 19.6 0z" />
+  </g>
+  <rect class="mark__water" x="2" y="38.8" width="44" height="21.2" fill="currentColor" mask={`url(#${id}-water)`} />
+</svg>

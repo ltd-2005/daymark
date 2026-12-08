@@ -1,0 +1,14 @@
+---
+import Mark from './Mark.astro';
+---
+<div class="loader" data-loader aria-hidden="true">
+  <div class="loader__center">
+    <Mark id="loader-mark" class="loader__mark" />
+    <p class="loader__word"><span>Daymark</span></p>
+  </div>
+  <p class="loader__count"><span data-loader-count>0</span><span class="loader__pct">%</span></p>
+  <p class="loader__place">Interior design, Portland, Maine</p>
+</div>
+<div class="curtain" data-curtain aria-hidden="true">
+  <Mark id="curtain-mark" class="curtain__mark" />
+</div>

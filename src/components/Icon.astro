@@ -1,0 +1,28 @@
+---
+import arrowUpRight from '@phosphor-icons/core/assets/light/arrow-up-right-light.svg?raw';
+import arrowRight from '@phosphor-icons/core/assets/light/arrow-right-light.svg?raw';
+import arrowLeft from '@phosphor-icons/core/assets/light/arrow-left-light.svg?raw';
+import arrowDownRight from '@phosphor-icons/core/assets/light/arrow-down-right-light.svg?raw';
+import plus from '@phosphor-icons/core/assets/light/plus-light.svg?raw';
+import minus from '@phosphor-icons/core/assets/light/minus-light.svg?raw';
+import x from '@phosphor-icons/core/assets/light/x-light.svg?raw';
+import list from '@phosphor-icons/core/assets/light/list-light.svg?raw';
+import sun from '@phosphor-icons/core/assets/light/sun-light.svg?raw';
+import moon from '@phosphor-icons/core/assets/light/moon-light.svg?raw';
+import squares from '@phosphor-icons/core/assets/light/squares-four-light.svg?raw';
+import rows from '@phosphor-icons/core/assets/light/rows-light.svg?raw';
+import instagram from '@phosphor-icons/core/assets/light/instagram-logo-light.svg?raw';
+import pinterest from '@phosphor-icons/core/assets/light/pinterest-logo-light.svg?raw';
+import envelope from '@phosphor-icons/core/assets/light/envelope-simple-light.svg?raw';
+import phone from '@phosphor-icons/core/assets/light/phone-light.svg?raw';
+import mapPin from '@phosphor-icons/core/assets/light/map-pin-light.svg?raw';
+import arrows from '@phosphor-icons/core/assets/light/arrows-left-right-light.svg?raw';
+import check from '@phosphor-icons/core/assets/light/check-light.svg?raw';
+
+const icons = { arrowUpRight, arrowRight, arrowLeft, arrowDownRight, plus, minus, x, list, sun, moon, squares, rows, instagram, pinterest, envelope, phone, mapPin, arrows, check };
+export type IconName = keyof typeof icons;
+interface Props { name: IconName; class?: string; size?: number }
+const { name, class: cls = '', size = 20 } = Astro.props;
+const svg = icons[name].replace('<svg ', `<svg width="${size}" height="${size}" aria-hidden="true" focusable="false" `);
+---
+<span class:list={['icon', cls]} set:html={svg} />

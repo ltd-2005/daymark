@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import Icon from '../../components/Icon.astro';
+import { projects } from '../../data/projects';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: projects[(i + 1) % projects.length] } }));
+}
+const { project: p, next } = Astro.props;
+const ratios = ['21/9', '4/5', '4/5', '4/3', '3/4'];
+---
+<Base title={p.title} description={p.summary} page="case">
+  <section class="cs-hero" data-cs-hero>
+    <div class="cs-hero__media">
+      <Media tone={p.tone} label={`Hero: ${p.images[0].label}, full bleed`} ratio="auto" reveal={false} parallax={false} eager />
+    </div>
+    <div class="cs-hero__shade" aria-hidden="true"></div>
+    <div class="cs-hero__content wrap" data-page-intro>
+      <p class="meta" data-intro-fade>{p.category}, {p.year}, {p.town}, Maine</p>
+      <h1 class="display cs-hero__title" data-intro-split>{p.title}</h1>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <dl class="cs-facts">
+      {p.facts.map((f) => (
+        <div data-reveal><dt>{f.label}</dt><dd>{f.value}</dd></div>
+      ))}
+    </dl>
+    <div class="cs-intro">
+      <h2 class="cs-intro__title" data-split>{p.summary}</h2>
+      <p class="cs-intro__text" data-reveal>{p.intro}</p>
+    </div>
+
+    <div class="cs-gallery">
+      {p.images.map((img, i) => (
+        <Media tone={img.tone} label={img.label} ratio={ratios[i % ratios.length]} />
+      ))}
+    </div>
+
+    <div class="cs-chapters">
+      {p.chapters.map((c) => (
+        <div class="cs-chapter">
+          <h3 class="h3" data-split>{c.heading}</h3>
+          <p data-reveal>{c.body}</p>
+        </div>
+      ))}
+    </div>
+
+    {p.beforeAfter && (
+      <div class="cs-ba">
+        <h2 class="h3" data-split>{p.beforeAfter.label}</h2>
+        <div class="ba" data-ba data-reveal style="--pos:50%">
+          <div class="ba__layer ba__before"><Media tone="granite" label="Before" ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+          <div class="ba__layer ba__after"><Media tone={p.tone} label="After" ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
+          <span class="ba__tag ba__tag--l">Before</span>
+          <span class="ba__tag ba__tag--r">After</span>
+          <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after" />
+          <span class="ba__handle"><span class="ba__knob"><Icon name="arrows" size={22} /></span></span>
+        </div>
+      </div>
+    )}
+
+    <div class="cs-palette">
+      <h2 class="h3" data-split>Material palette</h2>
+      <div class="swatches">
+        {p.palette.map((s) => (
+          <div class="swatch" data-reveal>
+            <span class="swatch__chip" style={`--c:${s.hex}`}></span>
+            <span class="swatch__name">{s.name}</span>
+            <span class="meta">{s.hex}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <figure class="cs-quote">
+      <blockquote class="h2" data-split>“{p.quote.text}”</blockquote>
+      <figcaption data-reveal><strong>{p.quote.name}</strong><br /><span class="meta">{p.quote.role}</span></figcaption>
+    </figure>
+
+    <a class="next" href={url(`/work/${next.slug}`)} data-reveal>
+      <Media tone={next.tone} label={next.images[0].label} ratio="auto" reveal={false} parallax={false} showLabel={false} />
+      <span class="next__content">
+        <span class="next__label">Next project</span>
+        <span class="next__title">
+          <span class="display">{next.title}</span>
+          <Icon name="arrowRight" size={48} />
+        </span>
+      </span>
+    </a>
+  </section>
+</Base>

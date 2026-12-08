@@ -1,0 +1,38 @@
+---
+import Base from '../../layouts/Base.astro';
+import Media from '../../components/Media.astro';
+import { posts } from '../../data/content';
+import { url } from '../../lib/url';
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const [first, ...rest] = posts;
+---
+<Base title="Journal" description="Notes from Daymark on light, materials and planning houses for Maine." page="journal">
+  <header class="page-head wrap" data-page-intro>
+    <h1 class="display" data-intro-split>Journal</h1>
+    <p class="lede" data-intro-fade>Notes on light, materials and planning houses for a long winter.</p>
+  </header>
+  <section class="wrap">
+    <article class="jfeature">
+      <a href={url(`/journal/${first.slug}`)}>
+        <Media tone={first.tone} label={first.title} ratio="16/10" />
+        <div class="jfeature__text">
+          <p class="meta">{first.topic}, {fmt(first.date)}, {first.minutes} min read</p>
+          <h2 class="h2" data-split>{first.title}</h2>
+          <p class="lede" data-reveal>{first.excerpt}</p>
+        </div>
+      </a>
+    </article>
+    <div class="jgrid">
+      {rest.map((p) => (
+        <article class="jcard" data-reveal>
+          <a href={url(`/journal/${p.slug}`)}>
+            <Media tone={p.tone} label={p.title} ratio="4/5" reveal={false} />
+            <p class="meta">{p.topic}, {fmt(p.date)}</p>
+            <h2 class="jcard__title">{p.title}</h2>
+            <p>{p.excerpt}</p>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

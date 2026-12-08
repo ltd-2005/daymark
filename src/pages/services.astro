@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/Button.astro';
+import { services, process, faqs } from '../data/content';
+import { cta } from '../data/site';
+---
+<Base title="Services" description="Full interiors, renovation, furnishing and hospitality design across Maine." page="services">
+  <header class="page-head wrap" data-page-intro>
+    <h1 class="display" data-intro-split>From the first sketch to the last <em>lamp.</em></h1>
+    <p class="lede" data-intro-fade>Four ways to work with us. Most projects use more than one.</p>
+  </header>
+
+  <section class="svc-list wrap">
+    {services.map((s) => (
+      <article class="svc-row" id={s.slug}>
+        <div class="svc-row__text">
+          <h2 class="h2" data-split>{s.title}</h2>
+          <p class="lede" data-reveal>{s.short}</p>
+          <p class="body" data-reveal>{s.body}</p>
+          <ul class="svc-row__includes">
+            {s.includes.map((x) => <li data-reveal><Icon name="check" size={16} />{x}</li>)}
+          </ul>
+        </div>
+        <div class="svc-row__media" data-tilt>
+          <Media tone={s.tone} label={`${s.title}: example room`} ratio="5/4" />
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <section class="timeline wrap" data-timeline>
+    <h2 class="h2" data-split>How a project runs</h2>
+    <div class="timeline__track">
+      <span class="timeline__line" aria-hidden="true"></span>
+      <span class="timeline__fill" aria-hidden="true"></span>
+      {process.map((p, i) => (
+        <div class="tstep">
+          <span class="tstep__dot">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{p.title}</h3>
+          <p>{p.body}</p>
+          <p class="meta">{p.time}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2 class="h2" data-split style="margin-bottom:2.4rem">How we charge</h2>
+    <div class="fees">
+      <article class="fee spot" data-reveal>
+        <h3 class="h3">Design fee</h3>
+        <p>A fixed fee for each phase, agreed in writing before we start. It depends on the size and scope of the house, not the cost of the furniture.</p>
+      </article>
+      <article class="fee spot" data-reveal>
+        <h3 class="h3">Procurement</h3>
+        <p>Furniture, lighting and materials are bought at trade price. We add a published procurement fee and show you every invoice.</p>
+      </article>
+      <article class="fee spot" data-reveal>
+        <h3 class="h3">Site visits</h3>
+        <p>Weekly visits during construction are included anywhere south of Belfast. Further afield, we agree a travel allowance up front.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="faq wrap">
+    <div>
+      <h2 class="h2" data-split>Questions we hear a lot</h2>
+      <div data-reveal style="margin-top:2rem"><Button href="/contact" variant="line">{cta.contact}</Button></div>
+    </div>
+    <div class="faq__list">
+      {faqs.map((f, i) => (
+        <div class="faq__item" data-faq data-reveal>
+          <button class="faq__q" type="button" aria-expanded="false" aria-controls={`faq-${i}`}>
+            <span>{f.q}</span><span class="faq__icon" aria-hidden="true"></span>
+          </button>
+          <div class="faq__a" id={`faq-${i}`}><div><p>{f.a}</p></div></div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

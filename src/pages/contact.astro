@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import Icon from '../components/Icon.astro';
+import Button from '../components/Button.astro';
+import { site } from '../data/site';
+const rooms = ['Kitchen', 'Living spaces', 'Bedrooms', 'Bathrooms', 'Mudroom', 'Whole house', 'Outbuilding'];
+const trade = ['Architect', 'Builder', 'Developer', 'Inn or hotel', 'Restaurant or café', 'Other'];
+---
+<Base title="Contact" description="Tell Daymark about your house or project. We reply within two working days." page="contact">
+  <header class="page-head wrap" data-page-intro>
+    <h1 class="display" data-intro-split>Start a <em>project.</em></h1>
+    <p class="lede" data-intro-fade>Tell us a little about the house. We reply within two working days and visit anywhere in Maine.</p>
+  </header>
+
+  <section class="contact wrap">
+    <div class="contact__info" data-intro-fade>
+      <div class="contact__block">
+        <h2>Studio</h2>
+        <address>{site.address.map((l) => <p>{l}</p>)}</address>
+        <p>{site.hours}</p>
+      </div>
+      <div class="contact__block">
+        <h2>Email and phone</h2>
+        <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+        <a class="link" href={site.phoneHref}>{site.phone}</a>
+      </div>
+      <div data-tilt><Media tone="tide" label="Map: Danforth Street studio, Portland" ratio="4/3" class="contact__map" /></div>
+    </div>
+
+    <form class="cform" data-fake-form data-contact-form novalidate>
+      <div data-form-body class="cform__body" style="display:grid;gap:1.6rem">
+        <fieldset>
+          <legend>I am a</legend>
+          <div class="seg" role="radiogroup" aria-label="I am a">
+            <label class="seg__opt"><input type="radio" name="kind" value="home" checked /><span>Homeowner</span></label>
+            <label class="seg__opt"><input type="radio" name="kind" value="trade" /><span>Trade or business</span></label>
+            <span class="seg__thumb" aria-hidden="true"></span>
+          </div>
+        </fieldset>
+
+        <div class="cform__grid">
+          <label class="field">
+            <span class="field__label">Name</span>
+            <input class="field__input" type="text" name="name" autocomplete="name" required />
+            <span class="field__error" aria-live="polite"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">Email</span>
+            <input class="field__input" type="email" name="email" autocomplete="email" required />
+            <span class="field__error" aria-live="polite"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">Phone (optional)</span>
+            <input class="field__input" type="tel" name="phone" autocomplete="tel" />
+            <span class="field__error" aria-live="polite"></span>
+          </label>
+          <label class="field">
+            <span class="field__label">Town</span>
+            <input class="field__input" type="text" name="town" placeholder="For example, Yarmouth" required />
+            <span class="field__error" aria-live="polite"></span>
+          </label>
+        </div>
+
+        <fieldset class="cform__panel" data-panel="home">
+          <legend>Which rooms?</legend>
+          <div class="chips">
+            {rooms.map((r) => <label class="chip"><input type="checkbox" name="rooms" value={r} /><span>{r}</span></label>)}
+          </div>
+        </fieldset>
+        <fieldset class="cform__panel" data-panel="trade" hidden>
+          <legend>You are</legend>
+          <div class="chips">
+            {trade.map((r) => <label class="chip"><input type="radio" name="trade" value={r} /><span>{r}</span></label>)}
+          </div>
+        </fieldset>
+
+        <div class="range">
+          <label class="field__label" for="budget">Rough budget for design and furnishing</label>
+          <span class="range__out" data-range-out="budget"></span>
+          <input id="budget" type="range" name="budget" min="0" max="4" step="1" value="1" data-range data-labels="Under $75k|$75k to $150k|$150k to $300k|$300k to $600k|Over $600k" />
+        </div>
+
+        <label class="field">
+          <span class="field__label">About the project</span>
+          <textarea class="field__input" name="message" required placeholder="The house, the timing, what is not working now."></textarea>
+          <span class="field__error" aria-live="polite"></span>
+        </label>
+
+        <div class="cform__foot">
+          <p class="cform__note">We only use your details to reply to this enquiry.</p>
+          <Button type="submit" icon="arrowRight">Send enquiry</Button>
+        </div>
+      </div>
+      <p class="form-success" aria-live="polite" hidden><Icon name="check" size={22} /> Thanks, your enquiry is in. We will reply within two working days.</p>
+    </form>
+  </section>
+</Base>

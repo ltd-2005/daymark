@@ -1,0 +1,41 @@
+---
+/**
+ * Image slot. Without `src` it renders a designed placeholder: a room-like wall and floor
+ * with patches of window light that drift with the pointer. Pass `src` to drop in a real photo.
+ */
+import type { Tone } from '../data/projects';
+interface Props {
+  tone?: Tone;
+  label: string;
+  ratio?: string;
+  src?: string;
+  alt?: string;
+  class?: string;
+  shape?: 'rect' | 'arch';
+  parallax?: boolean;
+  reveal?: boolean;
+  eager?: boolean;
+  showLabel?: boolean;
+}
+const { tone = 'fog', label, ratio = '4/5', src, alt, class: cls = '', shape = 'rect', parallax = true, reveal = true, eager = false, showLabel = true } = Astro.props;
+---
+<figure
+  class:list={['media', `tone-${tone}`, shape === 'arch' && 'media--arch', cls]}
+  style={`--ratio:${ratio}`}
+  data-reveal-media={reveal ? '' : undefined}
+>
+  <div class="media__inner" data-parallax={parallax ? '' : undefined}>
+    {src ? (
+      <img src={src} alt={alt ?? label} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    ) : (
+      <div class="ph" role="img" aria-label={`Placeholder image: ${label}`}>
+        <span class="ph__floor"></span>
+        <span class="ph__patch ph__patch--a"></span>
+        <span class="ph__patch ph__patch--b"></span>
+        <span class="ph__patch ph__patch--c"></span>
+      </div>
+    )}
+  </div>
+  <span class="media__sheen" aria-hidden="true"></span>
+  {!src && showLabel && <figcaption class="ph__label">{label}</figcaption>}
+</figure>

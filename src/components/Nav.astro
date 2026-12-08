@@ -1,0 +1,79 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import Button from './Button.astro';
+import Media from './Media.astro';
+import { nav, cta, site } from '../data/site';
+import { featured, categories } from '../data/projects';
+import { url } from '../lib/url';
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
+---
+<header class="nav" data-nav>
+  <div class="nav__bar wrap">
+    <Logo id="nav-logo" />
+    <nav class="nav__links" aria-label="Main">
+      {nav.map((item) => (
+        item.label === 'Work' ? (
+          <div class="nav__item nav__item--mega" data-mega-root>
+            <a href={url(item.href)} class:list={['nav__link', isActive(item.href) && 'is-active']} aria-haspopup="true" aria-expanded="false" data-mega-trigger>
+              <span data-roll>{item.label}</span>
+            </a>
+          </div>
+        ) : (
+          <a href={url(item.href)} class:list={['nav__link', isActive(item.href) && 'is-active']}><span data-roll>{item.label}</span></a>
+        )
+      ))}
+    </nav>
+    <div class="nav__actions">
+      <button class="nav__theme" type="button" data-theme-toggle aria-label="Switch colour theme">
+        <Icon name="sun" class="nav__theme-sun" size={20} />
+        <Icon name="moon" class="nav__theme-moon" size={20} />
+      </button>
+      <Button href="/contact" class="nav__cta" icon="arrowUpRight">{cta.contact}</Button>
+      <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mega" data-mega aria-hidden="true">
+    <div class="mega__inner wrap">
+      <div class="mega__aside">
+        <p class="mega__title">Selected work</p>
+        <ul class="mega__cats">
+          {categories.map((c) => (
+            <li><a href={url(`/work?filter=${c.toLowerCase()}`)} tabindex="-1">{c}</a></li>
+          ))}
+          <li><a href={url('/work')} class="mega__all" tabindex="-1">All projects <Icon name="arrowRight" size={16} /></a></li>
+        </ul>
+      </div>
+      <ul class="mega__grid">
+        {featured.slice(0, 4).map((p) => (
+          <li class="mega__card">
+            <a href={url(`/work/${p.slug}`)} tabindex="-1">
+              <Media tone={p.tone} label={p.images[0].label} ratio="4/3" showLabel={false} reveal={false} parallax={false} />
+              <span class="mega__name">{p.title}</span>
+              <span class="meta">{p.category}, {p.town}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="menu" data-menu aria-hidden="true">
+  <div class="menu__inner wrap">
+    <nav class="menu__links" aria-label="Mobile">
+      <a href={url('/')} tabindex="-1"><span>Home</span></a>
+      {nav.map((item) => <a href={url(item.href)} tabindex="-1"><span>{item.label}</span></a>)}
+      <a href={url('/contact')} tabindex="-1"><span>Contact</span></a>
+    </nav>
+    <div class="menu__foot">
+      <a href={`mailto:${site.email}`} tabindex="-1">{site.email}</a>
+      <a href={site.phoneHref} tabindex="-1">{site.phone}</a>
+      <p>{site.address.join(', ')}</p>
+    </div>
+  </div>
+</div>

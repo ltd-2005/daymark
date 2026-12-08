@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/mona-sans/wdth.css';
+import '@fontsource-variable/mona-sans/wdth-italic.css';
+import '@fontsource/fragment-mono/400.css';
+import '../styles/global.css';
+import '../styles/sections.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import Loader from '../components/Loader.astro';
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
+interface Props { title?: string; description?: string; page?: string }
+const { title, description = site.description, page = 'page' } = Astro.props;
+const fullTitle = title ? `${title} | Daymark Interiors` : 'Daymark | Interior design studio in Portland, Maine';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en" data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta name="theme-color" content="#EDEFEA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(url('/brand/og.png'), Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        try {
+          var t = localStorage.getItem('dm-theme');
+          if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          d.dataset.theme = t;
+          if (sessionStorage.getItem('dm-seen')) d.classList.add('is-seen');
+          if (sessionStorage.getItem('dm-curtain')) d.classList.add('is-curtained');
+        } catch (e) { d.dataset.theme = 'light'; }
+        d.classList.add('js');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Loader />
+    <Nav />
+    <main id="main" data-main>
+      <slot />
+    </main>
+    <Footer />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor-preview" data-preview aria-hidden="true"><div class="cursor-preview__inner" data-preview-inner></div></div>
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,216 @@
+---
+import Base from '../layouts/Base.astro';
+import Media from '../components/Media.astro';
+import Button from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import { featured, projects } from '../data/projects';
+import { services, process, materials, towns, testimonials, posts } from '../data/content';
+import { cta, site } from '../data/site';
+import { url } from '../lib/url';
+
+const manifesto =
+  'Most rooms are designed for a photograph in July. We design for a Tuesday in February, when the light comes in low at three and everyone is home.';
+const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+---
+<Base page="home">
+  <!-- Hero: an arched window that opens into the room as you scroll -->
+  <section class="hero" data-hero>
+    <div class="hero__stage" data-hero-stage>
+      <div class="hero__scale" data-hero-scale>
+        <Media tone="oak" label="Hero: Bayview Saltbox kitchen toward the harbor, 16:9" ratio="auto" class="hero__media" reveal={false} parallax={false} eager />
+      </div>
+      <span class="hero__shaft" aria-hidden="true"></span>
+      <a class="hero__caption" href={url('/work/bayview-saltbox')} data-hero-caption>
+        <span class="hero__caption-name">Bayview Saltbox</span>
+        <span class="meta">Renovation, Camden</span>
+        <Icon name="arrowUpRight" size={18} />
+      </a>
+    </div>
+    <div class="hero__content wrap" data-hero-content>
+      <h1 class="display hero__title" data-hero-title>Rooms that hold the <em>light.</em></h1>
+      <p class="lede hero__lede" data-hero-fade>An interior design studio in Portland, Maine, designing homes and inns along the coast and inland.</p>
+      <div class="hero__ctas" data-hero-fade>
+        <Button href="/contact">{cta.contact}</Button>
+        <Button href="/work" variant="text" icon="arrowRight">{cta.work}</Button>
+      </div>
+    </div>
+    <div class="hero__aside" data-hero-aside aria-hidden="true">
+      <div data-tilt>
+        <Media tone="spruce" label="Detail: wool throw on window seat" ratio="3/4" reveal={false} showLabel={false} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Manifesto: words fill in with scroll -->
+  <section class="manifesto wrap" data-manifesto>
+    <p class="eyebrow" data-reveal>Our approach</p>
+    <p class="manifesto__text h2" data-words>{manifesto}</p>
+    <div class="manifesto__float manifesto__float--l" data-float="-0.18"><Media tone="fog" label="Low winter light across a pine floor" ratio="4/5" /></div>
+    <div class="manifesto__float manifesto__float--r" data-float="0.12"><Media tone="ember" label="Lamp-lit reading corner at dusk" ratio="3/4" /></div>
+  </section>
+
+  <!-- Selected work: vertical scroll pans the gallery sideways -->
+  <section class="work-pan" data-pan>
+    <div class="work-pan__sticky" data-pan-pin>
+      <div class="work-pan__head wrap">
+        <h2 class="h2" data-split>Selected work</h2>
+        <Button href="/work" variant="text" icon="arrowRight">{cta.work}</Button>
+      </div>
+      <div class="work-pan__track" data-pan-track>
+        {featured.map((p, i) => (
+          <a class:list={['work-card', i % 2 ? 'work-card--wide' : 'work-card--tall']} href={url(`/work/${p.slug}`)} data-skew>
+            <Media tone={p.tone} label={p.images[0].label} ratio={i % 2 ? '4/3' : '4/5'} reveal={false} parallax={false} />
+            <span class="work-card__info">
+              <span class="work-card__title">{p.title}</span>
+              <span class="meta">{p.category}, {p.year}, {p.town}</span>
+            </span>
+          </a>
+        ))}
+        <a class="work-card work-card--end" href={url('/work')}>
+          <span class="work-card__end-inner">
+            <span class="h3">All {projects.length} projects</span>
+            <span class="work-card__end-icon"><Icon name="arrowRight" size={28} /></span>
+          </span>
+        </a>
+      </div>
+      <div class="work-pan__progress wrap" aria-hidden="true"><span data-pan-progress></span></div>
+    </div>
+  </section>
+
+  <!-- Studio note: arch portrait and a short letter -->
+  <section class="note wrap">
+    <div class="note__img" data-tilt>
+      <Media tone="oak" label="Portrait: Maren Hale in the studio" ratio="4/5" shape="arch" />
+    </div>
+    <div class="note__body">
+      <h2 class="h2" data-split>A small studio by the water.</h2>
+      <p class="lede" data-reveal>Five of us work from an old chandlery on Danforth Street. We take on about a dozen projects a year, so every one gets our full attention.</p>
+      <p class="body" data-reveal>Maren Hale founded Daymark in 2014 after a decade in Boston architecture offices. She still visits every site.</p>
+      <div data-reveal><Button href="/studio" variant="line" icon="arrowRight">Meet the studio</Button></div>
+    </div>
+  </section>
+
+  <!-- Services: panels that open on hover -->
+  <section class="svc wrap" data-svc>
+    <h2 class="h2 svc__title" data-split>What we do</h2>
+    <div class="svc__panels" role="list">
+      {services.map((s, i) => (
+        <article class:list={['svc__panel', `tone-${s.tone}`, i === 0 && 'is-active']} role="listitem" tabindex="0" data-svc-panel>
+          <div class="svc__bg ph" aria-hidden="true">
+            <span class="ph__floor"></span><span class="ph__patch ph__patch--a"></span><span class="ph__patch ph__patch--b"></span><span class="ph__patch ph__patch--c"></span>
+          </div>
+          <div class="svc__shade" aria-hidden="true"></div>
+          <h3 class="svc__name">{s.title}</h3>
+          <div class="svc__detail">
+            <p class="svc__short">{s.short}</p>
+            <ul class="svc__list">{s.includes.map((x) => <li>{x}</li>)}</ul>
+            <a class="svc__link" href={url(`/services#${s.slug}`)}>Read more <Icon name="arrowRight" size={16} /></a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Process: cards stack as you scroll -->
+  <section class="process wrap" data-process>
+    <h2 class="h2 process__title" data-split>How a project runs</h2>
+    <div class="process__stack">
+      {process.map((step, i) => (
+        <article class="process__card" data-stack-card style={`--i:${i}`}>
+          <div class="process__text">
+            <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h2 process__name">{step.title}</h3>
+            <p class="body process__body">{step.body}</p>
+            <p class="meta">{step.time}</p>
+          </div>
+          <Media tone={step.tone} label={`Process: ${step.title.toLowerCase()} stage`} ratio="5/4" class="process__media" reveal={false} />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Materials: bento with spotlight borders -->
+  <section class="bento-sec wrap">
+    <p class="eyebrow" data-reveal>Materials</p>
+    <h2 class="h2" data-split>Made in Maine, mostly.</h2>
+    <div class="bento">
+      {materials.map((m, i) => (
+        <article class:list={['bento__cell spot', `bento__cell--${i}`, (i === 0 || i === 3 || i === 4) && `tone-${m.tone} bento__cell--img`]} data-reveal data-tilt={i === 0 ? '' : undefined}>
+          {(i === 0 || i === 3 || i === 4) && (
+            <div class="bento__ph ph" aria-hidden="true"><span class="ph__floor"></span><span class="ph__patch ph__patch--a"></span><span class="ph__patch ph__patch--b"></span><span class="ph__patch ph__patch--c"></span></div>
+          )}
+          <div class="bento__text">
+            <h3 class="h3">{m.title}</h3>
+            <p>{m.body}</p>
+          </div>
+          {i === 2 && <span class="bento__swatches" aria-hidden="true"><i style="--c:#d9d4c7"></i><i style="--c:#8a8f6e"></i><i style="--c:#3c5866"></i><i style="--c:#b5532c"></i></span>}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Towns marquee (the page's only marquee) -->
+  <section class="marquee" aria-label="Towns we have worked in" data-marquee>
+    <div class="marquee__track" data-marquee-track>
+      {[0, 1].map(() => (
+        <div class="marquee__group" aria-hidden="true">
+          {towns.map((t) => (<span class="marquee__item">{t}<Icon name="arrowDownRight" size={28} class="marquee__icon" /></span>))}
+        </div>
+      ))}
+    </div>
+    <p class="visually-hidden">{towns.join(', ')}</p>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="quotes wrap" data-quotes>
+    <div class="quotes__stage">
+      {testimonials.map((t, i) => (
+        <figure class:list={['quote', i === 0 && 'is-active']} data-quote aria-hidden={i === 0 ? 'false' : 'true'}>
+          <blockquote class="h2 quote__text">“{t.text}”</blockquote>
+          <figcaption class="quote__by"><span>{t.name}</span><span class="meta">{t.role}</span></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="quotes__nav">
+      <button type="button" class="round-btn" data-quote-prev aria-label="Previous testimonial" data-magnetic="0.4"><Icon name="arrowLeft" /></button>
+      <span class="meta quotes__count"><span data-quote-index>1</span> of {testimonials.length}</span>
+      <button type="button" class="round-btn" data-quote-next aria-label="Next testimonial" data-magnetic="0.4"><Icon name="arrowRight" /></button>
+    </div>
+  </section>
+
+  <!-- Journal list with cursor-following previews -->
+  <section class="jlist wrap">
+    <div class="jlist__head">
+      <h2 class="h2" data-split>From the journal</h2>
+      <Button href="/journal" variant="text" icon="arrowRight">All entries</Button>
+    </div>
+    <ul class="jlist__rows" data-preview-list>
+      {posts.map((p) => (
+        <li data-reveal>
+          <a class="jrow" href={url(`/journal/${p.slug}`)} data-preview-item>
+            <span class="jrow__topic meta">{p.topic}</span>
+            <span class="jrow__title">{p.title}</span>
+            <span class="jrow__date meta">{fmt(p.date)}</span>
+            <span class="jrow__arrow"><Icon name="arrowUpRight" size={22} /></span>
+            <template><Media tone={p.tone} label={p.title} ratio="4/5" reveal={false} parallax={false} showLabel={false} /></template>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- Closing call to action -->
+  <section class="closer wrap">
+    <div class="closer__panel" data-closer>
+      <span class="closer__glow" aria-hidden="true"></span>
+      <h2 class="display closer__title" data-split>Have a house in <em>mind?</em></h2>
+      <p class="closer__text">Tell us about it. We reply within two working days and visit anywhere in Maine.</p>
+      <a class="closer__orb" href={url('/contact')} data-magnetic="0.5">
+        <span class="closer__orb-fill" aria-hidden="true"></span>
+        <span class="closer__orb-label">{cta.contact}</span>
+        <Icon name="arrowUpRight" size={26} />
+      </a>
+      <p class="closer__alt meta">Or call {site.phone}</p>
+    </div>
+  </section>
+</Base>

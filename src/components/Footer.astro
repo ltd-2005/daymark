@@ -1,0 +1,67 @@
+---
+import Mark from './Mark.astro';
+import Icon from './Icon.astro';
+import { nav, site } from '../data/site';
+import { url } from '../lib/url';
+---
+<footer class="footer" data-footer>
+  <div class="footer__top wrap">
+    <div class="footer__col footer__col--news">
+      <h2 class="footer__heading">Letters from the studio</h2>
+      <p class="footer__text">A short note each season: new work, makers we love and what we are reading.</p>
+      <form class="news" data-fake-form novalidate>
+        <div class="seg" role="radiogroup" aria-label="I am a">
+          <label class="seg__opt"><input type="radio" name="audience" value="homeowner" checked /><span>Homeowner</span></label>
+          <label class="seg__opt"><input type="radio" name="audience" value="trade" /><span>Trade</span></label>
+          <span class="seg__thumb" aria-hidden="true"></span>
+        </div>
+        <label class="field">
+          <span class="field__label">Email address</span>
+          <span class="news__row">
+            <input class="field__input" type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
+            <button class="news__submit" type="submit" aria-label="Subscribe" data-magnetic="0.3"><Icon name="arrowRight" size={20} /></button>
+          </span>
+          <span class="field__error" aria-live="polite"></span>
+        </label>
+        <p class="form-success" aria-live="polite" hidden>Thanks. The next letter comes out in March.</p>
+      </form>
+    </div>
+    <div class="footer__col">
+      <h2 class="footer__heading">Visit</h2>
+      <address class="footer__text">{site.address.map((l) => <span>{l}</span>)}</address>
+      <p class="footer__text footer__muted">{site.hours}</p>
+    </div>
+    <div class="footer__col">
+      <h2 class="footer__heading">Contact</h2>
+      <ul class="footer__list">
+        <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><a class="link" href={site.phoneHref}>{site.phone}</a></li>
+        <li class="footer__social">
+          <a href={site.instagram} aria-label="Instagram" data-magnetic="0.4"><Icon name="instagram" size={22} /></a>
+          <a href={site.pinterest} aria-label="Pinterest" data-magnetic="0.4"><Icon name="pinterest" size={22} /></a>
+        </li>
+      </ul>
+    </div>
+    <div class="footer__col">
+      <h2 class="footer__heading">Pages</h2>
+      <ul class="footer__list">
+        <li><a class="link" href={url('/')}>Home</a></li>
+        {nav.map((n) => <li><a class="link" href={url(n.href)}>{n.label}</a></li>)}
+        <li><a class="link" href={url('/contact')}>Contact</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer__brand" data-footer-brand aria-hidden="true">
+    <div class="footer__word wrap">
+      <Mark id="footer-mark" class="footer__mark" />
+      <span class="footer__wordtext" data-glow-text>Daymark</span>
+    </div>
+  </div>
+
+  <div class="footer__bottom wrap">
+    <p>© {new Date().getFullYear()} Daymark Interiors LLC</p>
+    <p>Interior design in {site.location}</p>
+    <button class="footer__top-btn link" type="button" data-to-top>Back to top</button>
+  </div>
+</footer>
