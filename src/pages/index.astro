@@ -10,6 +10,15 @@ import { url } from '../lib/url';
 
 const manifesto =
   'Most rooms are designed for a photograph in July. We design for a Tuesday in February, when the light comes in low at three and everyone is home.';
+// Gallery: every project photo, dealt round-robin so neighbors come from different houses
+const wallTiles = (() => {
+  const out: { p: (typeof projects)[number]; img: (typeof projects)[number]['images'][number]; room: number }[] = [];
+  const most = Math.max(...projects.map((p) => p.images.length));
+  for (let r = 0; r < most; r++) projects.forEach((p) => { if (p.images[r]) out.push({ p, img: p.images[r], room: r }); });
+  return out;
+})();
+const wallCols = 9;
+const wallRatios = ['4/5', '1/1', '3/4', '4/3', '4/5', '3/2', '1/1'];
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 ---
 <Base page="home">
@@ -100,7 +109,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
           return (
             <li class:list={['years__item', i === 0 && 'is-active']} data-year-item data-year={p.year}>
               <span class="years__thumb"><Media tone={p.tone} label={p.images[0].label} ratio="4/3" parallax={false} showLabel={false} /></span>
-              <h3 class="years__name"><a href={url(`/work/${p.slug}`)}>{p.title}</a></h3>
+              <h3 class="years__name"><a href={url(`/work/${p.slug}`)} data-media="[data-year-img].is-active .media">{p.title}</a></h3>
               <span class="meta years__meta">{p.year}, {p.town}</span>
               <p class="years__text"><span>{s.history[s.history.length - 1].text}</span></p>
             </li>
@@ -198,7 +207,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
             <div class="bas__notes">
               <p><span class="meta">Before</span>{s.before.was}</p>
               <p><span class="meta">After, {p.year}</span>{s.before.now}</p>
-              <a class="svc__link" href={url(`/work/${p.slug}`)}>The {p.title} story <Icon name="arrowRight" size={16} /></a>
+              <a class="svc__link" href={url(`/work/${p.slug}`)} data-media={`#bas-p${i} .ba__after .media`}>The {p.title} story <Icon name="arrowRight" size={16} /></a>
             </div>
           </div>
         );
@@ -218,7 +227,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
           const s = showcase[p.slug];
           return (
             <li data-reveal>
-              <a class:list={['style-row', i === 0 && 'is-active']} href={url(`/work/${p.slug}`)} data-style-row>
+              <a class:list={['style-row', i === 0 && 'is-active']} href={url(`/work/${p.slug}`)} data-style-row data-media="[data-style-card].is-active .media">
                 <span class="style-row__name">{s.style.name}</span>
                 <span class="style-row__meta meta">{p.title}, {p.year}</span>
                 <span class="style-row__line">{s.style.line}</span>
@@ -238,6 +247,28 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
             </div>
           );
         })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery: a board of every project photo. Drag to look around, select a photo to open its project -->
+  <section class="wall" data-wall aria-labelledby="wall-title">
+    <div class="wall__head wrap">
+      <h2 class="h2" id="wall-title" data-split>The <em>archive</em></h2>
+      <p class="body" data-reveal>{wallTiles.length} photographs from eight houses. Drag or swipe to look around, then select any photo to open its project.</p>
+    </div>
+    <div class="wall__view" data-wall-view>
+      <div class="wall__board" data-wall-board>
+        {Array.from({ length: wallCols }, (_, c) => (
+          <div class="wall__col" style={`--col:${c}`}>
+            {wallTiles.filter((_, k) => k % wallCols === c).map((t, k) => (
+              <a class="wall__tile" href={url(`/work/${t.p.slug}`)} data-depth={((c * 7 + k * 3) % 5) / 10 + 0.3} data-expand>
+                <Media tone={t.img.tone} label={t.img.label} ratio={wallRatios[(c + k * 2) % wallRatios.length]} reveal={false} parallax={false} showLabel={false} />
+                <span class="wall__cap"><span>{t.p.title}</span><span class="meta">{t.img.label}</span></span>
+              </a>
+            ))}
+          </div>
+        ))}
       </div>
     </div>
   </section>

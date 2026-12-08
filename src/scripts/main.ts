@@ -205,6 +205,7 @@ document.addEventListener('click', (e) => {
   }
   if (!isInternal(a)) return;
   if (a.href === location.href) { e.preventDefault(); return; }
+  if (expandInto(a)) { e.preventDefault(); return; }
   if (reduced || !curtain) return;
   e.preventDefault();
   try { sessionStorage.setItem('dm-curtain', '1'); } catch {}
@@ -234,7 +235,7 @@ const splitLines = (el: HTMLElement): Split => {
 
 function revealSplit(el: HTMLElement, delay = 0) {
   const s = splitLines(el);
-  return gsap.fromTo(s.lines, { yPercent: 115, rotate: 2.5 }, { yPercent: 0, rotate: 0, duration: 1.3, ease: EASE, stagger: 0.09, delay });
+  return gsap.fromTo(s.lines, { yPercent: 110 }, { yPercent: 0, duration: 1.1, ease: EASE, stagger: 0.08, delay });
 }
 
 function setupReveals() {
@@ -242,24 +243,30 @@ function setupReveals() {
   $$('[data-split]').forEach((el) => {
     if (el.closest('[data-hero]')) return;
     const s = splitLines(el);
-    gsap.set(s.lines, { yPercent: 115, rotate: 2.5 });
+    gsap.set(s.lines, { yPercent: 110 });
     ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => revealSplit(el) });
   });
 
   ScrollTrigger.batch('[data-reveal]', {
     start: 'top 90%',
     once: true,
-    onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 40, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2, ease: EASE, stagger: 0.08, clearProps: 'filter' }),
+    onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 1.1, ease: EASE, stagger: 0.08 }),
   });
 
-  $$('[data-reveal-media]').forEach((el) => {
+  // Photos wipe open from a side that changes from one to the next, the picture settles inside
+  const WIPES: Record<string, string> = { bottom: 'inset(100% 0% 0% 0%', left: 'inset(0% 100% 0% 0%', right: 'inset(0% 0% 0% 100%', center: 'inset(50% 50% 50% 50%' };
+  const order = ['bottom', 'left', 'right', 'bottom', 'center', 'right'];
+  $$('[data-reveal-media]').forEach((el, i) => {
     const inner = $('.media__inner', el);
     const arch = el.classList.contains('media--arch');
     const r = arch ? 'round 50vw 50vw 6px 6px' : 'round 6px';
+    const dir = el.dataset.wipe || (arch ? 'bottom' : order[i % order.length]);
+    const cap = el.parentElement?.querySelector(':scope > figcaption, :scope > .caption');
     const tl = gsap.timeline({ paused: true });
-    tl.fromTo(el, { clipPath: `inset(100% 0% 0% 0% ${r})` }, { clipPath: `inset(0% 0% 0% 0% ${r})`, duration: 1.5, ease: 'expo.inOut' });
-    if (inner) tl.fromTo(inner, { scale: 1.35 }, { scale: 1, duration: 1.9, ease: EASE }, 0);
-    ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => tl.play() });
+    tl.fromTo(el, { clipPath: `${WIPES[dir] || WIPES.bottom} ${r})` }, { clipPath: `inset(0% 0% 0% 0% ${r})`, duration: 1.2, ease: 'expo.inOut' });
+    if (inner) tl.fromTo(inner, { scale: 1.25 }, { scale: 1, duration: 1.6, ease: EASE }, 0);
+    if (cap) { gsap.set(cap, { opacity: 0, y: 16 }); tl.to(cap, { opacity: 1, y: 0, duration: 0.9, ease: EASE }, 0.3); }
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => tl.play() });
   });
 
   $$('[data-parallax]').forEach((el) => {
@@ -316,16 +323,18 @@ function scatterLetters() {
     r: gsap.quickTo(c, 'rotation', { duration: 1.1, ease: 'elastic.out(1, 0.35)' }),
     s: gsap.quickTo(c, 'scale', { duration: 0.8, ease: 'power3.out' }),
   }));
-  let centers: { x: number; y: number }[] = [];
+  let centers: { x: number; y: number; hw: number }[] = [];
   let size = 100;
+  let wall = Infinity;
   const measure = () => {
     size = parseFloat(getComputedStyle(word).fontSize) || 100;
     centers = chars.map((c) => {
       const r = c.getBoundingClientRect();
       const gx = Number(gsap.getProperty(c, 'x')) || 0;
       const gy = Number(gsap.getProperty(c, 'y')) || 0;
-      return { x: r.left + r.width / 2 - gx, y: r.top + r.height / 2 - gy + scrollY };
+      return { x: r.left + r.width / 2 - gx, y: r.top + r.height / 2 - gy + scrollY, hw: r.width / 2 };
     });
+    wall = matchMedia('(min-width: 900px)').matches ? innerWidth * 0.55 - HERO_GAP() * 0.6 : innerWidth - 16;
   };
   let active = false;
   const rest = () => { active = false; to.forEach((t) => { t.x(0); t.y(0); t.r(0); t.s(1); }); };
@@ -341,7 +350,7 @@ function scatterLetters() {
       const f = Math.max(0, 1 - d / reach);
       if (f > 0) near = true;
       const push = f * f * size * 0.42;
-      to[i].x((dx / d) * push);
+      to[i].x(Math.min((dx / d) * push, wall - (c.x + c.hw * (1 + f * 0.14))));
       to[i].y((dy / d) * push - f * size * 0.08);
       to[i].r((dx / d) * f * -22 + (i % 2 ? 6 : -6) * f);
       to[i].s(1 + f * 0.14);
@@ -350,6 +359,22 @@ function scatterLetters() {
     else if (active) rest();
   }, { passive: true });
   document.addEventListener('pointerleave', rest);
+}
+
+/* Hero: shrink the headline when needed so it never runs into the arched photo */
+const HERO_GAP = () => Math.max(56, innerWidth * 0.045);
+function fitHeroTitle() {
+  const t = $('[data-hero-title]');
+  if (!t) return;
+  t.style.fontSize = '';
+  if (!matchMedia('(min-width: 900px)').matches) return;
+  const css = parseFloat(getComputedStyle(t).fontSize);
+  const range = document.createRange();
+  range.selectNodeContents(t);
+  const left = t.getBoundingClientRect().left;
+  const width = Math.max(...Array.from(range.getClientRects()).map((r) => r.right)) - left;
+  const avail = innerWidth * 0.55 - HERO_GAP() - left;
+  if (width > avail) t.style.fontSize = `${Math.floor((css * avail) / width)}px`;
 }
 
 /** Arch clip for the hero window. `shrink` 0..1 collapses it toward the bottom for the intro. */
@@ -888,7 +913,8 @@ function caseStudy() {
   if (hero && !reduced) {
     const media = $('.cs-hero__media', hero);
     const content = $('.cs-hero__content', hero);
-    gsap.fromTo(media, { scale: 1.25, clipPath: 'inset(12% 8% 12% 8% round 12px)' }, { scale: 1.05, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2, ease: 'expo.inOut', delay: 0.1 });
+    if (root.classList.contains('is-expanded')) gsap.fromTo(media, { scale: 1.05 }, { scale: 1.05, duration: 0.01 });
+    else gsap.fromTo(media, { scale: 1.25, clipPath: 'inset(12% 8% 12% 8% round 12px)' }, { scale: 1.05, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2, ease: 'expo.inOut', delay: 0.1 });
     gsap.to(media, { yPercent: 18, scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to(content, { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '30% top', end: 'bottom top', scrub: true } });
   }
@@ -1010,7 +1036,7 @@ function pageIntro() {
 
 function prepareIntro() {
   if (reduced) return;
-  $$('[data-hero-title], [data-intro-split]').forEach((el) => gsap.set(splitLines(el).lines, { yPercent: 115 }));
+  $$('[data-hero-title], [data-intro-split]').forEach((el) => gsap.set(splitLines(el).lines, { yPercent: 110 }));
   gsap.set($$('[data-hero-fade], [data-intro-fade], [data-hero-aside]'), { opacity: 0 });
   const stage = $('[data-hero-stage]');
   if (stage) gsap.set(stage, { clipPath: matchMedia('(min-width: 900px)').matches ? archClip(1) : 'inset(100% 0% 0% 0%)' });
@@ -1052,7 +1078,214 @@ function loadAhead() {
   if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
 }
 
+
+/* --------------------------------------------------------------------------
+   Gallery wall: drag the board (with inertia), tiles drift by depth under the
+   pointer, the page turns dark while the wall is in view. Phones swipe natively.
+   -------------------------------------------------------------------------- */
+let wallDragged = false;
+function wall() {
+  const sec = $('[data-wall]');
+  if (!sec) return;
+  const view = $('[data-wall-view]', sec)!;
+  const board = $('[data-wall-board]', sec)!;
+  const tiles = $$<HTMLElement>('.wall__tile', board);
+  ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 45%', onToggle: (st) => document.body.classList.toggle('is-inverted', st.isActive) });
+  const desktop = matchMedia('(min-width: 900px)').matches;
+  if (!desktop) {
+    if (!reduced) gsap.from(tiles, { opacity: 0, y: 24, duration: 0.9, ease: EASE, stagger: 0.05, scrollTrigger: { trigger: view, start: 'top 85%' } });
+    return;
+  }
+  // Drag with momentum: pointer events, velocity from the last moves, eased glide after release
+  let x = 0, y = 0, minX = 0, minY = 0;
+  const bounds = () => { minX = Math.min(0, view.clientWidth - board.offsetWidth); minY = Math.min(0, view.clientHeight - board.offsetHeight); };
+  bounds();
+  x = minX / 2; y = minY / 2;
+  const setX = gsap.quickSetter(board, 'x', 'px'), setY = gsap.quickSetter(board, 'y', 'px');
+  setX(x); setY(y);
+  addEventListener('resize', () => { bounds(); x = gsap.utils.clamp(minX, 0, x); y = gsap.utils.clamp(minY, 0, y); setX(x); setY(y); });
+  let down = false, sx = 0, sy = 0, ox = 0, oy = 0, vx = 0, vy = 0, lx = 0, ly = 0, lt = 0;
+  const glide = { x: 0, y: 0 };
+  view.addEventListener('dragstart', (e) => e.preventDefault());
+  view.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    down = true; wallDragged = false; sx = e.clientX; sy = e.clientY; ox = x; oy = y; vx = vy = 0; lx = sx; ly = sy; lt = performance.now();
+    gsap.killTweensOf(glide);
+  });
+  addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (!wallDragged && Math.hypot(dx, dy) > 6) { wallDragged = true; view.setPointerCapture?.(e.pointerId); lenis?.stop(); }
+    if (!wallDragged) return;
+    const now = performance.now(), dt = Math.max(1, now - lt);
+    vx = (e.clientX - lx) / dt; vy = (e.clientY - ly) / dt; lx = e.clientX; ly = e.clientY; lt = now;
+    // rubber band past the edges
+    const rb = (v: number, min: number) => (v > 0 ? v * 0.3 : v < min ? min + (v - min) * 0.3 : v);
+    x = rb(ox + dx, minX); y = rb(oy + dy, minY);
+    setX(x); setY(y);
+  }, { passive: true });
+  const release = () => {
+    if (!down) return;
+    down = false;
+    lenis?.start();
+    glide.x = x; glide.y = y;
+    const tx = gsap.utils.clamp(minX, 0, x + vx * 320), ty = gsap.utils.clamp(minY, 0, y + vy * 320);
+    gsap.to(glide, { x: tx, y: ty, duration: 1.1, ease: 'expo.out', onUpdate: () => { x = glide.x; y = glide.y; setX(x); setY(y); } });
+  };
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+  view.addEventListener('click', (e) => { if (wallDragged) { e.preventDefault(); e.stopPropagation(); wallDragged = false; } }, true);
+  // Keyboard: keep the focused tile in view
+  tiles.forEach((t) => t.addEventListener('focus', () => {
+    const vr = view.getBoundingClientRect(), r = t.getBoundingClientRect();
+    const tx = gsap.utils.clamp(minX, 0, x + (vr.left + vr.width / 2) - (r.left + r.width / 2));
+    const ty = gsap.utils.clamp(minY, 0, y + (vr.top + vr.height / 2) - (r.top + r.height / 2));
+    view.scrollTop = 0; view.scrollLeft = 0;
+    glide.x = x; glide.y = y;
+    gsap.to(glide, { x: tx, y: ty, duration: 0.8, ease: 'expo.out', onUpdate: () => { x = glide.x; y = glide.y; setX(x); setY(y); } });
+  }));
+  if (reduced) return;
+  gsap.from(tiles, { scale: 0.7, opacity: 0, duration: 1.2, ease: EASE, stagger: { each: 0.03, from: 'center' }, scrollTrigger: { trigger: view, start: 'top 75%' } });
+  if (finePointer) {
+    const movers = tiles.map((t) => ({ x: gsap.quickTo(t, 'x', { duration: 1.2, ease: 'power3.out' }), y: gsap.quickTo(t, 'y', { duration: 1.2, ease: 'power3.out' }), k: Number(t.dataset.depth) || 0.5 }));
+    view.addEventListener('pointermove', (e) => {
+      if (down) return;
+      const r = view.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+      movers.forEach((m) => { m.x(-nx * 40 * m.k); m.y(-ny * 30 * m.k); });
+    });
+    view.addEventListener('pointerleave', () => movers.forEach((m) => { m.x(0); m.y(0); }));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Opening a project: the photo you clicked grows to fill the screen and becomes
+   the next page's header. Links without a photo use the curtain.
+   -------------------------------------------------------------------------- */
+const isProjectLink = (a: HTMLAnchorElement) => /\/work\/[^/]+\/?$/.test(a.pathname);
+function expandInto(a: HTMLAnchorElement): boolean {
+  if (reduced || !isProjectLink(a)) return false;
+  const seen = (m: Element | null) => {
+    if (!m) return false;
+    const b = m.getBoundingClientRect();
+    return b.width > 40 && b.height > 40 && b.bottom > 0 && b.top < innerHeight;
+  };
+  const media = [a.querySelector('.media'), a.dataset.media ? document.querySelector(a.dataset.media) : null, a.closest('li')?.querySelector('.media') ?? null]
+    .find(seen) as HTMLElement | undefined;
+  if (!media) return false;
+  const r = media.getBoundingClientRect();
+  const clone = media.cloneNode(true) as HTMLElement;
+  clone.removeAttribute('data-reveal-media');
+  clone.classList.add('media--flying');
+  Object.assign(clone.style, {
+    position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
+    margin: '0', zIndex: '105', aspectRatio: 'auto', transform: 'none', clipPath: 'none', filter: 'none',
+    borderRadius: getComputedStyle(media).borderRadius,
+  });
+  const inner = clone.querySelector<HTMLElement>('.media__inner');
+  if (inner) { inner.style.transform = 'none'; inner.style.inset = '0'; }
+  clone.querySelector('.ph__label')?.remove();
+  document.body.appendChild(clone);
+  lenis?.stop();
+  setMenu(false);
+  try { sessionStorage.setItem('dm-expand', '1'); } catch {}
+  const shade = document.createElement('div');
+  shade.className = 'media--flying-shade';
+  clone.appendChild(shade);
+  gsap.timeline({ onComplete: () => { location.href = a.href; } })
+    .to(clone, { left: 0, top: 0, width: innerWidth, height: innerHeight, borderRadius: 0, duration: 1, ease: 'expo.inOut' })
+    .fromTo(inner, { scale: 1 }, { scale: 1.05, duration: 1, ease: 'expo.inOut' }, 0)
+    .fromTo(shade, { opacity: 0 }, { opacity: 1, duration: 0.8, ease: 'power2.inOut' }, 0.2);
+  return true;
+}
+addEventListener('pageshow', (e) => {
+  if ((e as PageTransitionEvent).persisted) { $$('.media--flying').forEach((el) => el.remove()); lenis?.start(); }
+});
+
+/* --------------------------------------------------------------------------
+   Lightbox for the room-by-room photos on project pages
+   -------------------------------------------------------------------------- */
+function lightbox() {
+  const box = $('[data-lightbox-box]');
+  const items = $$<HTMLButtonElement>('[data-lightbox]');
+  if (!box || !items.length) return;
+  const stage = $('[data-lightbox-stage]', box)!, cap = $('[data-lightbox-caption]', box)!, count = $('[data-lightbox-count]', box)!;
+  let i = 0, opener: HTMLElement | null = null;
+  const show = (k: number, dir = 0) => {
+    i = (k + items.length) % items.length;
+    const m = items[i].querySelector('.media')!.cloneNode(true) as HTMLElement;
+    m.removeAttribute('data-reveal-media');
+    m.style.clipPath = 'none';
+    m.querySelector<HTMLElement>('.media__inner')?.style.setProperty('transform', 'none');
+    stage.replaceChildren(m);
+    cap.textContent = items[i].dataset.caption || '';
+    count.textContent = `${i + 1} / ${items.length}`;
+    if (!reduced) gsap.fromTo(m, { clipPath: dir < 0 ? 'inset(0% 0% 0% 100%)' : dir > 0 ? 'inset(0% 100% 0% 0%)' : 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' });
+  };
+  const open = (k: number) => {
+    opener = document.activeElement as HTMLElement;
+    box.hidden = false; lenis?.stop();
+    show(k);
+    if (!reduced) gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+    $<HTMLButtonElement>('[data-lightbox-close]', box)!.focus();
+  };
+  const close = () => { box.hidden = true; lenis?.start(); opener?.focus(); };
+  items.forEach((b, k) => b.addEventListener('click', () => open(k)));
+  $('[data-lightbox-close]', box)!.addEventListener('click', close);
+  $('[data-lightbox-prev]', box)!.addEventListener('click', () => show(i - 1, -1));
+  $('[data-lightbox-next]', box)!.addEventListener('click', () => show(i + 1, 1));
+  box.addEventListener('click', (e) => { if (e.target === box || e.target === stage) close(); });
+  addEventListener('keydown', (e) => {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') show(i + 1, 1);
+    else if (e.key === 'ArrowLeft') show(i - 1, -1);
+    else if (e.key === 'Tab') {
+      const f = $$<HTMLElement>('button', box);
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Section reveals after Halvard Studio: groups rise in turn, hairlines draw,
+   quotes slide in word by word from the nearer edge
+   -------------------------------------------------------------------------- */
+function extraReveals() {
+  if (reduced) return;
+  $$('[data-fade-group]').forEach((g) => {
+    gsap.from(g.children, { y: 40, opacity: 0, duration: 1.1, ease: EASE, stagger: 0.12, scrollTrigger: { trigger: g, start: 'top 85%' } });
+  });
+  $$('.hairline').forEach((el) => {
+    gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: 'expo.inOut', scrollTrigger: { trigger: el, start: 'top 92%' } });
+  });
+  const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
+  $$('[data-slide-words]').forEach((el) => {
+    const words = (SplitText.create(el, { type: 'words', aria: 'auto' }) as unknown as { words: HTMLElement[] }).words;
+    words.forEach((w) => { w.style.display = 'inline-block'; });
+    const offsets = () => words.map((w) => {
+      const r = w.getBoundingClientRect();
+      const d = (r.left + r.width / 2 - innerWidth / 2) / (innerWidth / 2);
+      return (d < 0 ? -1 : 1) * (60 + Math.abs(d) * 160);
+    });
+    let xs = offsets();
+    gsap.set(words, { x: (i: number) => xs[i], opacity: 0 });
+    ScrollTrigger.create({
+      trigger: el, start: 'top 78%', once: true,
+      onEnter: () => {
+        gsap.set(words, { x: 0 }); xs = offsets();
+        const blur = !lowPower && words.length < 40;
+        gsap.fromTo(words, { x: (i: number) => xs[i], opacity: 0, filter: blur ? 'blur(6px)' : 'none' }, { x: 0, opacity: 1, filter: blur ? 'blur(0px)' : 'none', duration: 1.1, ease: EASE, stagger: 0.045, clearProps: 'filter,transform' });
+      },
+    });
+  });
+}
+
+
 async function boot() {
+  try { sessionStorage.removeItem('dm-expand'); } catch {}
   // Photos fade in once loaded (the hero included, so it is ready under the loader)
   $$<HTMLImageElement>('.media img').forEach((img) => {
     const ok = () => img.classList.add('ok');
@@ -1072,6 +1305,7 @@ async function boot() {
   const fontsReady = (document as any).fonts?.ready ?? Promise.resolve();
   await fontsReady;
   fitFooterWord();
+  fitHeroTitle();
   prepareIntro();
   setupReveals();
   heroScroll();
@@ -1082,6 +1316,9 @@ async function boot() {
   marquee();
   caseStudy();
   extras();
+  extraReveals();
+  wall();
+  lightbox();
   await runLoader();
   await runCurtain();
   heroIntro();
@@ -1091,4 +1328,6 @@ async function boot() {
 }
 
 boot();
+let fitTimer = 0;
+addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = window.setTimeout(fitHeroTitle, 150); });
 addEventListener('load', () => ScrollTrigger.refresh());

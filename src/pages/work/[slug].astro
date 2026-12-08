@@ -2,17 +2,25 @@
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
+import Button from '../../components/Button.astro';
 import { projects, showcase } from '../../data/projects';
+import { details } from '../../data/details';
 import { url } from '../../lib/url';
 import { photoName } from '../../lib/photos';
 
 export function getStaticPaths() {
-  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: projects[(i + 1) % projects.length] } }));
+  return projects.map((p, i) => ({
+    params: { slug: p.slug },
+    props: { project: p, prev: projects[(i - 1 + projects.length) % projects.length], next: projects[(i + 1) % projects.length], index: i },
+  }));
 }
-const { project: p, next } = Astro.props;
-const ratios = ['21/9', '4/5', '4/5', '4/3', '3/4'];
+const { project: p, prev, next, index } = Astro.props;
 const s = showcase[p.slug];
+const d = details[p.slug];
 const room = s.before.label.toLowerCase();
+// Room-by-room layout: alternate sides and sizes so the tour reads like a magazine spread
+const tourRatio = ['3/2', '4/5', '4/5', '4/3', '3/4'];
+const tourSide = ['wide', 'left', 'right', 'left', 'right'];
 ---
 <Base title={p.title} description={p.summary} page="case">
   <section class="cs-hero" data-cs-hero>
@@ -21,8 +29,9 @@ const room = s.before.label.toLowerCase();
     </div>
     <div class="cs-hero__shade" aria-hidden="true"></div>
     <div class="cs-hero__content wrap" data-page-intro>
-      <p class="meta" data-intro-fade>{p.category}, {p.year}, {p.town}, Maine</p>
+      <p class="meta" data-intro-fade>Project {String(projects.length - index).padStart(2, '0')} of {String(projects.length).padStart(2, '0')}, {p.category}, {p.year}</p>
       <h1 class="display cs-hero__title" data-intro-split>{p.title}</h1>
+      <p class="cs-hero__sub" data-intro-fade>{p.town}, Maine. Built {s.built}. {s.style.name}.</p>
     </div>
   </section>
 
@@ -32,10 +41,23 @@ const room = s.before.label.toLowerCase();
         <div data-reveal><dt>{f.label}</dt><dd>{f.value}</dd></div>
       ))}
     </dl>
+
     <div class="cs-intro">
       <h2 class="cs-intro__title" data-split>{p.summary}</h2>
-      <p class="cs-intro__text" data-reveal>{p.intro}</p>
+      <div class="cs-intro__side">
+        <p class="cs-intro__text" data-reveal>{p.intro}</p>
+        <div class="cs-brief" data-reveal>
+          <p class="meta">The brief, from {d.client}</p>
+          <p class="cs-brief__text">“{d.brief}”</p>
+        </div>
+      </div>
     </div>
+
+    <ul class="cs-numbers" data-fade-group>
+      {d.numbers.map((n) => (
+        <li><span class="cs-numbers__value">{n.value}</span><span class="cs-numbers__label">{n.label}</span></li>
+      ))}
+    </ul>
 
     <div class="cs-story">
       <h2 class="h3 cs-story__title" data-split>The <em>story</em></h2>
@@ -43,13 +65,29 @@ const room = s.before.label.toLowerCase();
         {s.story.map((para) => <p data-reveal>{para}</p>)}
       </div>
     </div>
+  </section>
 
-    <div class="cs-gallery">
-      {p.images.map((img, i) => (
-        <Media tone={img.tone} label={img.label} ratio={ratios[i % ratios.length]} />
-      ))}
+  <!-- Room by room: every photo opens full screen -->
+  <section class="cs-tour wrap" data-lightbox-group>
+    <div class="cs-tour__head">
+      <h2 class="h2" data-split>Room by <em>room</em></h2>
+      <p class="body" data-reveal>{p.images.length} rooms. Select a photo to see it full screen.</p>
     </div>
+    {p.images.map((img, i) => (
+      <figure class:list={['cs-room', `cs-room--${tourSide[i % tourSide.length]}`]}>
+        <button class="cs-room__media" type="button" data-lightbox aria-label={`Open ${d.rooms[i]?.name ?? img.label} full screen`} data-caption={`${d.rooms[i]?.name ?? img.label}. ${d.rooms[i]?.text ?? ''}`}>
+          <Media tone={img.tone} label={img.label} ratio={tourRatio[i % tourRatio.length]} />
+        </button>
+        <figcaption class="cs-room__text">
+          <span class="meta">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="h3">{d.rooms[i]?.name ?? img.label}</h3>
+          <p>{d.rooms[i]?.text}</p>
+        </figcaption>
+      </figure>
+    ))}
+  </section>
 
+  <section class="wrap">
     <div class="cs-history" data-history>
       <div class="cs-history__head">
         <h2 class="h2" data-split>Before we <em>arrived</em></h2>
@@ -64,15 +102,6 @@ const room = s.before.label.toLowerCase();
           </li>
         ))}
       </ol>
-    </div>
-
-    <div class="cs-chapters">
-      {p.chapters.map((c) => (
-        <div class="cs-chapter">
-          <h3 class="h3" data-split>{c.heading}</h3>
-          <p data-reveal>{c.body}</p>
-        </div>
-      ))}
     </div>
 
     <div class="cs-ba">
@@ -93,6 +122,35 @@ const room = s.before.label.toLowerCase();
       </div>
     </div>
 
+    <div class="cs-keep">
+      <div class="cs-keep__col">
+        <h2 class="h3" data-split>What we <em>kept</em></h2>
+        <ul data-fade-group>{d.kept.map((k) => <li>{k}</li>)}</ul>
+      </div>
+      <div class="cs-keep__col">
+        <h2 class="h3" data-split>What we <em>changed</em></h2>
+        <ul data-fade-group>{d.changed.map((k) => <li>{k}</li>)}</ul>
+      </div>
+    </div>
+
+    <div class="cs-chapters">
+      {p.chapters.map((c) => (
+        <div class="cs-chapter">
+          <h3 class="h3" data-split>{c.heading}</h3>
+          <p data-reveal>{c.body}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="cs-dates">
+      <h2 class="h2" data-split>How it <em>ran</em></h2>
+      <ol class="cs-dates__list">
+        {d.timeline.map((t) => (
+          <li data-reveal><span class="cs-dates__date">{t.date}</span><span class="hairline" aria-hidden="true"></span><p>{t.text}</p></li>
+        ))}
+      </ol>
+    </div>
+
     <div class="cs-style">
       <p class="meta" data-reveal>The style</p>
       <h2 class="display cs-style__name" data-split>{s.style.name}</h2>
@@ -103,20 +161,61 @@ const room = s.before.label.toLowerCase();
     <div class="cs-palette">
       <h2 class="h3" data-split>Material <em>palette</em></h2>
       <div class="swatches">
-        {p.palette.map((s) => (
+        {p.palette.map((c) => (
           <div class="swatch" data-reveal>
-            <span class="swatch__chip" style={`--c:${s.hex}`}></span>
-            <span class="swatch__name">{s.name}</span>
-            <span class="meta">{s.hex}</span>
+            <span class="swatch__chip" style={`--c:${c.hex}`}></span>
+            <span class="swatch__name">{c.name}</span>
+            <span class="meta">{c.hex}</span>
           </div>
         ))}
       </div>
     </div>
 
+    <div class="cs-spec">
+      <h2 class="h2" data-split>The <em>specification</em></h2>
+      <table class="cs-spec__table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Detail</th><th scope="col">Made or supplied by</th></tr></thead>
+        <tbody>
+          {d.spec.map((r) => (
+            <tr data-reveal><th scope="row">{r.item}</th><td>{r.detail}</td><td>{r.source}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="cs-people">
+      <div>
+        <h2 class="h3" data-split>Daymark <em>team</em></h2>
+        <ul class="cs-people__list" data-fade-group>
+          {d.team.map((m) => <li><span>{m.name}</span><span class="meta">{m.role}</span></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="h3" data-split>Worked <em>with</em></h2>
+        <ul class="cs-people__list" data-fade-group>
+          {d.partners.map((m) => <li><span>{m.name}</span><span class="meta">{m.role}</span></li>)}
+        </ul>
+        {d.press && <p class="meta cs-people__press" data-reveal>{d.press}</p>}
+      </div>
+    </div>
+
     <figure class="cs-quote">
-      <blockquote class="h2" data-split>“{p.quote.text}”</blockquote>
+      <blockquote class="h2" data-slide-words>“{p.quote.text}”</blockquote>
       <figcaption data-reveal><strong>{p.quote.name}</strong><br /><span class="meta">{p.quote.role}</span></figcaption>
     </figure>
+
+    <div class="cs-cta" data-reveal>
+      <p class="lede">Have a house like this one?</p>
+      <Button href="/contact">Start a project</Button>
+    </div>
+
+    <nav class="cs-pager" aria-label="More projects">
+      <a class="cs-pager__prev" href={url(`/work/${prev.slug}`)} data-reveal>
+        <span class="meta">Previous project</span>
+        <span class="h3">{prev.title}</span>
+      </a>
+      <a class="cs-pager__all" href={url('/work')} data-reveal><span class="meta">All eight projects</span></a>
+    </nav>
 
     <a class="next" href={url(`/work/${next.slug}`)} data-reveal>
       <Media tone={next.tone} label={next.images[0].label} ratio="auto" reveal={false} parallax={false} showLabel={false} />
@@ -129,4 +228,14 @@ const room = s.before.label.toLowerCase();
       </span>
     </a>
   </section>
+
+  <!-- Lightbox -->
+  <div class="lightbox" data-lightbox-box hidden role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="lightbox__stage" data-lightbox-stage></div>
+    <p class="lightbox__caption" data-lightbox-caption></p>
+    <span class="lightbox__count meta" data-lightbox-count></span>
+    <button class="lightbox__btn lightbox__close" type="button" data-lightbox-close aria-label="Close"><Icon name="x" size={22} /></button>
+    <button class="lightbox__btn lightbox__prev" type="button" data-lightbox-prev aria-label="Previous photo"><Icon name="arrowLeft" size={22} /></button>
+    <button class="lightbox__btn lightbox__next" type="button" data-lightbox-next aria-label="Next photo"><Icon name="arrowRight" size={22} /></button>
+  </div>
 </Base>
