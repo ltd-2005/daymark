@@ -1,4 +1,5 @@
 ---
+import PillImage from '../components/PillImage.astro';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
@@ -8,7 +9,7 @@ import { cta } from '../data/site';
 <Base title="Studio" description="Northlight is a five-person interior design studio in Portland, Maine, founded by Maren Hale in 2014." page="studio">
   <header class="page-head wrap studio-hero" data-page-intro>
     <div>
-      <h1 class="display" data-intro-split>Five people, one old <em>chandlery.</em></h1>
+      <h1 class="display" data-intro-split>Five people, <PillImage photo="studio-team-at-work" tone="oak" /> one old <em>chandlery.</em></h1>
       <p class="lede" data-intro-fade style="margin-top:1.6rem">We work from a converted ship chandlery on Danforth Street, a few minutes’ walk from the ferry terminal.</p>
     </div>
     <div class="studio-hero__imgs" data-intro-fade>
@@ -19,12 +20,12 @@ import { cta } from '../data/site';
 
   <section class="story wrap">
     <div class="story__sticky">
-      <h2 class="h2" data-split>Why <em>Northlight</em></h2>
+      <h2 class="h2" data-split>Why <PillImage photo="window-bench-over-casco-bay" tone="fog" /> <em>Northlight</em></h2>
     </div>
     <div class="story__text">
-      <p data-reveal>North light is the even, glare-free light from a window that faces north. Painters and architects have preferred it for centuries because it barely changes from morning to evening. In a Maine winter it is often the only light a room gets, so we plan every house around it.</p>
-      <p data-reveal>Maren Hale started the studio in 2014 after ten years in Boston architecture offices. She wanted to design houses for the way people in Maine actually live: long winters, muddy boots, short bright summers and a lot of time at home.</p>
-      <p data-reveal>We keep the studio small on purpose. About a dozen projects a year means every client works with the same two or three people from the first visit to the day the last lamp goes in.</p>
+      <p data-type><strong class="hl">North light</strong> is the even, glare-free light from a window that faces north. Painters and architects have preferred it for centuries because <strong class="hl">it barely changes from morning to evening</strong>. In a Maine winter it is often the only light a room gets, so we plan every house around it.</p>
+      <p data-type>Maren Hale started the studio in <strong class="hl">2014</strong> after ten years in Boston architecture offices. She wanted to design houses for the way people in Maine actually live: <strong class="hl">long winters, muddy boots, short bright summers</strong> and a lot of time at home.</p>
+      <p data-type>We keep the studio <strong class="hl">small on purpose</strong>. About a dozen projects a year means every client works with <strong class="hl">the same two or three people</strong> from the first visit to the day the last lamp goes in.</p>
     </div>
   </section>
 

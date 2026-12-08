@@ -1,4 +1,5 @@
 ---
+import PillImage from '../components/PillImage.astro';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
@@ -75,7 +76,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <section class="work-pan" data-pan>
     <div class="work-pan__sticky" data-pan-pin>
       <div class="work-pan__head wrap">
-        <h2 class="h2" data-split>Selected <em>work</em></h2>
+        <h2 class="h2" data-split>Selected <PillImage photo="window-bench-over-casco-bay" tone="fog" /> <em>work</em></h2>
         <Button href="/work" variant="text" icon="arrowRight">{cta.work}</Button>
       </div>
       <div class="work-pan__track" data-pan-track>
@@ -104,7 +105,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     <div class="years__pin wrap" data-years-pin>
       <div class="years__head">
         <p class="eyebrow" data-reveal>2014-2025</p>
-        <h2 class="h2" data-split>Eleven years, eight <em>houses.</em></h2>
+        <h2 class="h2" data-split>Eleven years, <PillImage photo="porch-with-sea-view" tone="tide" /> eight <em>houses.</em></h2>
       </div>
       <div class="years__year" aria-hidden="true">
         <span>20</span><span class="odo" data-odo="0">{[0,1,2,3,4,5,6,7,8,9].map((d) => <span>{d}</span>)}</span><span class="odo" data-odo="1">{[0,1,2,3,4,5,6,7,8,9].map((d) => <span>{d}</span>)}</span>
@@ -138,9 +139,9 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       <Media tone="oak" label="Studio: drawing room on Danforth Street, sample table in morning light" ratio="4/5" shape="arch" />
     </div>
     <div class="note__body">
-      <h2 class="h2" data-split>A small studio by the <em>water.</em></h2>
-      <p class="lede" data-reveal>Five of us work from an old chandlery on Danforth Street. We take on about a dozen projects a year, so every one gets our full attention.</p>
-      <p class="body" data-reveal>Maren Hale founded Northlight in 2014 after a decade in Boston architecture offices. She still visits every site.</p>
+      <h2 class="h2" data-split>A small studio <PillImage photo="studio-interior-worktables" tone="oak" /> by the <em>water.</em></h2>
+      <p class="lede" data-type>Five of us work from <strong class="hl">an old chandlery on Danforth Street</strong>. We take on <strong class="hl">about a dozen projects a year</strong>, so every one gets our full attention.</p>
+      <p class="body" data-type>Maren Hale founded Northlight in <strong class="hl">2014</strong> after a decade in Boston architecture offices. She <strong class="hl">still visits every site</strong>.</p>
       <div data-reveal><Button href="/studio" variant="line" icon="arrowRight">Meet the studio</Button></div>
     </div>
   </section>
@@ -174,7 +175,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <!-- Process: a line that fills as each stage lights up -->
   <section class="steps wrap" data-steps>
     <div class="steps__head">
-      <h2 class="h2" data-split>How a project <em>runs</em></h2>
+      <h2 class="h2" data-split>How a project <PillImage photo="sample-library-wall" tone="spruce" /> <em>runs</em></h2>
       <p class="body" data-reveal>Five stages, the same for a single room or a fourteen-room inn. You always know which one you are in.</p>
     </div>
     <ol class="steps__list">
@@ -293,7 +294,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <!-- Materials: bento with spotlight borders -->
   <section class="bento-sec wrap">
     <p class="eyebrow" data-reveal>Materials</p>
-    <h2 class="h2" data-split>Made in Maine, <em>mostly.</em></h2>
+    <h2 class="h2" data-split>Made in Maine, <PillImage photo="material-granite" tone="granite" /> <em>mostly.</em></h2>
     <div class="bento">
       {materials.map((m, i) => (
         <article class:list={['bento__cell spot', `bento__cell--${i}`, (i === 0 || i === 3 || i === 4) && `tone-${m.tone} bento__cell--img`]} data-reveal data-tilt={i === 0 ? '' : undefined}>
@@ -376,7 +377,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <!-- Journal list with cursor-following previews -->
   <section class="jlist wrap">
     <div class="jlist__head">
-      <h2 class="h2" data-split>From the <em>journal</em></h2>
+      <h2 class="h2" data-split>From the <PillImage photo="designing-for-february" tone="fog" /> <em>journal</em></h2>
       <Button href="/journal" variant="text" icon="arrowRight">All entries</Button>
     </div>
     <ul class="jlist__rows">
@@ -398,7 +399,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <section class="closer wrap">
     <div class="closer__panel" data-closer>
       <span class="closer__glow" aria-hidden="true"></span>
-      <h2 class="display closer__title" data-split>Have a house in <em>mind?</em></h2>
+      <h2 class="display closer__title" data-split>Have a house <PillImage photo="barn-at-dusk" tone="tide" /> in <em>mind?</em></h2>
       <p class="closer__text">Tell us about it. We reply within two working days and visit anywhere in Maine.</p>
       <a class="closer__orb" href={url('/contact')}>
         <span class="closer__orb-fill" aria-hidden="true"></span>

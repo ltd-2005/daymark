@@ -25,6 +25,7 @@
   --deep: var(--spruce);
   --deep-text: #e9ece6;
   --accent: var(--buoy);
+  --hl: #a8431a; /* highlight color for words inside paragraphs, 5:1 on salt */
   --glass: color-mix(in oklab, var(--salt) 86%, transparent);
   --shadow: 0 30px 60px -30px color-mix(in oklab, var(--spruce) 45%, transparent);
   --light: 255 247 230; /* rgb triplet for window light */
@@ -56,6 +57,7 @@
   --deep: #1d3830;
   --deep-text: #e7eae5;
   --accent: #e06a36;
+  --hl: #f08a5b;
   --glass: color-mix(in oklab, #111513 86%, transparent);
   --shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
   --light: 255 236 210;
@@ -533,3 +535,16 @@ textarea.field__input { min-height: 9rem; resize: vertical; }
 .footer__brand { container-type: inline-size; }
 .footer__wordtext { font-size: min(19rem, calc((min(100cqi, var(--wrap)) - 2 * var(--gutter)) / 7.2)); }
 .footer__mark { width: min(11.8rem, calc((min(100cqi, var(--wrap)) - 2 * var(--gutter)) / 7.2 * 0.62)); }
+
+/* Words picked out inside a paragraph: bolder and in the highlight color */
+.hl { color: var(--hl); font-weight: 640; }
+
+/* Inline photo between words of a heading */
+.pimg { position: relative; display: inline-block; width: 1.85em; height: 0.84em; margin-inline: 0.08em; vertical-align: -0.07em; overflow: hidden; border-radius: min(var(--pill), 0.24em); background: var(--ph-a, var(--fog)); isolation: isolate; transform: translateZ(0); }
+.pimg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pimg .ph { border-radius: inherit; }
+
+/* Typewriter paragraphs: each line is uncovered left to right while a cursor glides along it */
+[data-type] { position: relative; }
+.tw-line { clip-path: inset(-0.4em calc(100% - var(--x, 0px)) -0.4em 0); }
+.tw-cursor { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: var(--text); box-shadow: 0 0 8px 0 color-mix(in oklab, var(--text) 28%, transparent); pointer-events: none; will-change: transform; }

@@ -1,4 +1,5 @@
 ---
+import PillImage from '../components/PillImage.astro';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Icon from '../components/Icon.astro';
@@ -8,7 +9,7 @@ import { cta } from '../data/site';
 ---
 <Base title="Services" description="Full interiors, renovation, furnishing and hospitality design across Maine." page="services">
   <header class="page-head wrap" data-page-intro>
-    <h1 class="display" data-intro-split>From the first sketch to the last <em>lamp.</em></h1>
+    <h1 class="display" data-intro-split>From the first sketch <PillImage photo="walnut-library-wall" tone="oak" /> to the last <em>lamp.</em></h1>
     <p class="lede" data-intro-fade>Four ways to work with us. Most projects use more than one.</p>
   </header>
 

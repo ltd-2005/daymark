@@ -1,4 +1,5 @@
 ---
+import PillImage from '../../components/PillImage.astro';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
@@ -8,7 +9,7 @@ const count = (c: string) => projects.filter((p) => p.category === c).length;
 ---
 <Base title="Work" description="Homes, renovations and hospitality interiors across Maine by Northlight." page="work">
   <header class="page-head wrap" data-page-intro>
-    <h1 class="display" data-intro-split>Houses, camps <em>and inns.</em></h1>
+    <h1 class="display" data-intro-split>Houses, camps <PillImage photo="porch-with-sea-view" tone="tide" /> <em>and inns.</em></h1>
     <p class="lede" data-intro-fade>Eight recent projects from the coast to the western mountains. Filter by type, or switch to a list.</p>
   </header>
 

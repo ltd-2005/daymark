@@ -1,4 +1,5 @@
 ---
+import { rich } from '../../lib/rich';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
@@ -45,7 +46,7 @@ const tourSide = ['wide', 'left', 'right', 'left', 'right'];
     <div class="cs-intro">
       <h2 class="cs-intro__title" data-split>{p.summary}</h2>
       <div class="cs-intro__side">
-        <p class="cs-intro__text" data-reveal>{p.intro}</p>
+        <p class="cs-intro__text" data-type>{p.intro}</p>
         <div class="cs-brief" data-reveal>
           <p class="meta">The brief, from {d.client}</p>
           <p class="cs-brief__text">“{d.brief}”</p>
@@ -62,7 +63,7 @@ const tourSide = ['wide', 'left', 'right', 'left', 'right'];
     <div class="cs-story">
       <h2 class="h3 cs-story__title" data-split>The <em>story</em></h2>
       <div class="cs-story__text">
-        {s.story.map((para) => <p data-reveal>{para}</p>)}
+        {s.story.map((para) => <p data-type set:html={rich(para)} />)}
       </div>
     </div>
   </section>
