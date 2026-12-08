@@ -327,9 +327,9 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       ))}
     </div>
     <div class="quotes__nav">
-      <button type="button" class="round-btn" data-quote-prev aria-label="Previous testimonial" data-magnetic="0.4"><Icon name="arrowLeft" /></button>
+      <button type="button" class="round-btn" data-quote-prev aria-label="Previous testimonial"><Icon name="arrowLeft" /></button>
       <span class="meta quotes__count"><span data-quote-index>1</span> of {testimonials.length}</span>
-      <button type="button" class="round-btn" data-quote-next aria-label="Next testimonial" data-magnetic="0.4"><Icon name="arrowRight" /></button>
+      <button type="button" class="round-btn" data-quote-next aria-label="Next testimonial"><Icon name="arrowRight" /></button>
     </div>
   </section>
 
@@ -362,10 +362,10 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       <h2 class="h2" data-split>From the <em>journal</em></h2>
       <Button href="/journal" variant="text" icon="arrowRight">All entries</Button>
     </div>
-    <ul class="jlist__rows" data-preview-list>
+    <ul class="jlist__rows">
       {posts.map((p) => (
         <li data-reveal>
-          <a class="jrow" href={url(`/journal/${p.slug}`)} data-preview-item>
+          <a class="jrow" href={url(`/journal/${p.slug}`)}>
             <span class="jrow__topic meta">{p.topic}</span>
             <span class="jrow__title">{p.title}</span>
             <span class="jrow__date meta">{fmt(p.date)}</span>
@@ -383,7 +383,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
       <span class="closer__glow" aria-hidden="true"></span>
       <h2 class="display closer__title" data-split>Have a house in <em>mind?</em></h2>
       <p class="closer__text">Tell us about it. We reply within two working days and visit anywhere in Maine.</p>
-      <a class="closer__orb" href={url('/contact')} data-magnetic="0.5">
+      <a class="closer__orb" href={url('/contact')}>
         <span class="closer__orb-fill" aria-hidden="true"></span>
         <span class="closer__orb-label">{cta.contact}</span>
         <Icon name="arrowUpRight" size={26} />

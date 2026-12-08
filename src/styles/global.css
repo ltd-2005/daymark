@@ -6,6 +6,7 @@
    Z-index scale: preview 40 · menu 48 · mega 49 · nav 50 · grain 90 · curtain 100 · loader 110 · skip 120
    ========================================================================== */
 :root {
+  --ease-bounce: cubic-bezier(0.34, 1.8, 0.5, 1);
   --salt: #edefea;
   --salt-2: #e3e6e0;
   --fog: #cdd2cb;
@@ -152,31 +153,28 @@ a:hover [data-roll] .roll__b, button:hover [data-roll] .roll__b, a:focus-visible
 .btn {
   --btn-bg: var(--deep);
   --btn-fg: var(--deep-text);
-  --btn-fill: var(--accent);
-  position: relative; isolation: isolate; overflow: hidden;
+  --btn-hover-bg: var(--accent);
+  --btn-hover-fg: #fff;
+  --btn-shadow: var(--text);
+  --btn-edge: transparent;
+  --lift: 5px;
+  position: relative;
   display: inline-flex; align-items: center; gap: 0.75rem;
   padding: 0.95rem 1.35rem 0.95rem 1.5rem;
   border-radius: var(--pill);
   background: var(--btn-bg); color: var(--btn-fg);
+  box-shadow: inset 0 0 0 1px var(--btn-edge), 0 0 0 0 var(--btn-shadow);
   font-size: 0.98rem; font-weight: 500; font-stretch: 108%; letter-spacing: -0.005em; white-space: nowrap;
-  transition: color 0.5s var(--ease-out), transform 0.3s var(--ease-out), box-shadow 0.5s var(--ease-out);
-  will-change: transform;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, transform 0.55s var(--ease-bounce), box-shadow 0.55s var(--ease-bounce);
 }
-.btn__fill {
-  position: absolute; z-index: -1; left: var(--fx, 50%); top: var(--fy, 50%);
-  width: 0; height: 0; border-radius: 50%; background: var(--btn-fill);
-  transform: translate(-50%, -50%); transition: width 0.6s var(--ease-out), height 0.6s var(--ease-out);
-}
-.btn:hover .btn__fill, .btn:focus-visible .btn__fill { width: 260%; height: 600%; }
-.btn:hover { color: #fff; box-shadow: 0 18px 40px -18px color-mix(in oklab, var(--accent) 70%, transparent); }
-.btn:active { transform: scale(0.97); }
+/* The button lifts on a spring; its shadow is offset by the same amount, so it stays where the button was */
+.btn:hover, .btn:focus-visible { background: var(--btn-hover-bg); color: var(--btn-hover-fg); transform: translateY(calc(var(--lift) * -1)); box-shadow: inset 0 0 0 1px transparent, 0 var(--lift) 0 0 var(--btn-shadow); }
+.btn:active { transform: translateY(0); box-shadow: inset 0 0 0 1px transparent, 0 0 0 0 var(--btn-shadow); transition-duration: 0.12s; }
 .btn__icon { transition: transform 0.5s var(--ease-out); }
 .btn:hover .btn__icon { transform: rotate(45deg); }
-.btn--line { --btn-bg: transparent; --btn-fg: var(--text); --btn-fill: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.btn--line:hover { color: var(--bg); box-shadow: none; }
+.btn--line { --btn-bg: transparent; --btn-fg: var(--text); --btn-hover-bg: var(--text); --btn-hover-fg: var(--bg); --btn-shadow: var(--accent); --btn-edge: var(--line-strong); }
 .btn--text { --btn-bg: transparent; --btn-fg: var(--text); padding-inline: 0; }
-.btn--text .btn__fill { display: none; }
-.btn--text:hover { color: var(--text); box-shadow: none; }
+.btn--text:hover, .btn--text:focus-visible, .btn--text:active { background: transparent; color: var(--text); transform: none; box-shadow: none; }
 .btn--text .btn__label { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.6s var(--ease-out); }
 .btn--text:hover .btn__label { background-size: 100% 1px; }
 
@@ -506,7 +504,7 @@ textarea.field__input { min-height: 9rem; resize: vertical; }
 .footer__wordtext { font-size: clamp(3.6rem, 15.5vw, 19rem); white-space: nowrap; }
 .footer__word { overflow: visible; }
 /* Keep button text crisp on fractional pixel densities */
-.btn { will-change: auto; backface-visibility: hidden; }
+.btn { backface-visibility: hidden; }
 
 /* ---------- Real photos ---------- */
 .media__inner picture { display: block; width: 100%; height: 100%; }
@@ -515,3 +513,24 @@ textarea.field__input { min-height: 9rem; resize: vertical; }
 .media--photo { background: var(--ph-b); }
 /* Placeholder light: no transitions, it already eases in JS */
 .ph, .ph__patch { transition: none; }
+
+/* Small square buttons: same quick fade and bouncy lift with a solid shadow left behind */
+.round-btn, .footer__social a, .news__submit, .lightbox__btn, .nav__theme {
+  --lift: 4px;
+  transition: background-color 0.18s ease-out, color 0.18s ease-out, transform 0.55s var(--ease-bounce), box-shadow 0.55s var(--ease-bounce);
+}
+.round-btn:hover, .footer__social a:hover, .news__submit:hover { transform: translateY(calc(var(--lift) * -1)); box-shadow: inset 0 0 0 1px transparent, 0 var(--lift) 0 0 var(--accent); }
+.round-btn:active, .footer__social a:active, .news__submit:active { transform: none; box-shadow: none; transition-duration: 0.12s; }
+.news__submit:hover { box-shadow: 0 var(--lift) 0 0 var(--text); }
+
+/* Nested corners are concentric: inner radius = outer radius - the gap between them */
+.seg__opt span, .seg__thumb { border-radius: calc(var(--pill) - 4px); }
+.nav__link { border-radius: calc(var(--pill) - 0.3rem); }
+.news__row .field__input { border-radius: var(--pill); }
+.news__submit { right: 5px; width: 40px; height: 40px; border-radius: calc(var(--pill) - 5px); }
+
+/* Footer wordmark: a container-based size so it already fits before the script measures it */
+.footer__brand { container-type: inline-size; }
+.footer__wordtext { font-size: min(19rem, calc((100cqi - 2 * max(4vw, 16px)) / 5.4)); }
+.footer__mark { width: min(11.8rem, calc((100cqi - 2 * max(4vw, 16px)) / 5.4 * 0.62)); }
+.footer__word { max-width: 100%; }

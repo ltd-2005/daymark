@@ -19,7 +19,7 @@ import { url } from '../lib/url';
           <span class="field__label">Email address</span>
           <span class="news__row">
             <input class="field__input" type="email" name="email" autocomplete="email" required placeholder="you@example.com" />
-            <button class="news__submit" type="submit" aria-label="Subscribe" data-magnetic="0.3"><Icon name="arrowRight" size={20} /></button>
+            <button class="news__submit" type="submit" aria-label="Subscribe"><Icon name="arrowRight" size={20} /></button>
           </span>
           <span class="field__error" aria-live="polite"></span>
         </label>
@@ -37,8 +37,8 @@ import { url } from '../lib/url';
         <li><a class="link" href={`mailto:${site.email}`}>{site.email}</a></li>
         <li><a class="link" href={site.phoneHref}>{site.phone}</a></li>
         <li class="footer__social">
-          <a href={site.instagram} aria-label="Instagram" data-magnetic="0.4"><Icon name="instagram" size={22} /></a>
-          <a href={site.pinterest} aria-label="Pinterest" data-magnetic="0.4"><Icon name="pinterest" size={22} /></a>
+          <a href={site.instagram} aria-label="Instagram"><Icon name="instagram" size={22} /></a>
+          <a href={site.pinterest} aria-label="Pinterest"><Icon name="pinterest" size={22} /></a>
         </li>
       </ul>
     </div>
