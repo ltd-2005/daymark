@@ -416,7 +416,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1908', text: 'Built as a two-room summer camp for a Portland ferry captain, with a porch facing Whitehead Passage.' },
       { year: '1956', text: 'A kitchen wing and a sleeping porch were added. The porch was later closed in with storm windows.' },
       { year: '2014', text: 'Gwen Pelletier inherited the cottage, full of sixty years of mismatched furniture and very little light.' },
-      { year: '2015', text: 'Daymark’s first commission. Planned over a winter, delivered on one ferry and installed in four days.' },
+      { year: '2015', text: 'Northlight’s first commission. Planned over a winter, delivered on one ferry and installed in four days.' },
     ],
     before: {
       label: 'Living room',
@@ -439,7 +439,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1894', text: 'Built as a triple-decker for families working the Grand Trunk rail yards below the hill.' },
       { year: '1972', text: 'Split into a rental flat. The front room was divided into two bedrooms, cutting off the bay window.' },
       { year: '2016', text: 'Bought by a retired harbor pilot who wanted the view back and a place for 400 books.' },
-      { year: '2017', text: 'Daymark took the partitions down and built storage into every wall that did not face the bay.' },
+      { year: '2017', text: 'Northlight took the partitions down and built storage into every wall that did not face the bay.' },
     ],
     before: {
       label: 'Front room',
@@ -462,7 +462,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1911', text: 'Opened as a ship chandlery on Fore Street, selling rope, lamps and tinned goods to the fishing fleet.' },
       { year: '1988', text: 'Became a print shop. A drop ceiling and fluorescent tubes hid the original pressed tin.' },
       { year: '2017', text: 'Two bakers from Brunswick signed the lease with an oven already on order from Vermont.' },
-      { year: '2018', text: 'Daymark’s first hospitality project. Opened in October with a queue down the block.' },
+      { year: '2018', text: 'Northlight’s first hospitality project. Opened in October with a queue down the block.' },
     ],
     before: {
       label: 'Shopfront',
@@ -485,7 +485,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1870s', text: 'Raised as a hay and dairy barn on a saltwater farm above Blue Hill Bay.' },
       { year: '1940s', text: 'The dairy closed. The barn stored boats and hay for the next eighty years.' },
       { year: '2018', text: 'A ceramicist bought the farm for the barn, which had a sound frame and nothing else.' },
-      { year: '2019', text: 'Daymark set an insulated studio and guest loft inside the frame without hiding a single beam.' },
+      { year: '2019', text: 'Northlight set an insulated studio and guest loft inside the frame without hiding a single beam.' },
     ],
     before: {
       label: 'Threshing floor',
@@ -508,7 +508,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1890s', text: 'The ledge was part of a granite quarry that shipped curbing to Boston. The cut faces are still visible.' },
       { year: '2019', text: 'A Portland architect designed the house to sit low on the rock with one glass wall facing the sea.' },
       { year: '2020', text: 'The shell was finished: concrete, glass and no furniture, built-ins or curtains.' },
-      { year: '2021', text: 'Daymark specified every surface inside and furnished it room by room for a couple and two dogs.' },
+      { year: '2021', text: 'Northlight specified every surface inside and furnished it room by room for a couple and two dogs.' },
     ],
     before: {
       label: 'Living room',
@@ -531,7 +531,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1924', text: 'Built as one of six cabins for a sporting camp that rowed fishermen out on Rangeley Lake.' },
       { year: '1961', text: 'Sold off when the camp closed. It became a family’s summer place, with no insulation and a hand pump.' },
       { year: '2021', text: 'The grandchildren inherited it and wanted to ski from it, which meant surviving minus 20.' },
-      { year: '2022', text: 'Daymark insulated, re-planned and furnished it while keeping every board of the pine.' },
+      { year: '2022', text: 'Northlight insulated, re-planned and furnished it while keeping every board of the pine.' },
     ],
     before: {
       label: 'Great room',
@@ -554,7 +554,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1852', text: 'Built for a sea captain who sailed out of the Kennebunk River, with a carriage house behind.' },
       { year: '1938', text: 'Converted to a guest house after the captain’s family sold it. Eight rooms, shared baths.' },
       { year: '1994', text: 'Refitted with floral carpet, brass beds and a fireplace hidden behind drywall.' },
-      { year: '2024', text: 'Daymark redesigned all fourteen rooms, the parlor and a twelve-seat bar in the carriage house.' },
+      { year: '2024', text: 'Northlight redesigned all fourteen rooms, the parlor and a twelve-seat bar in the carriage house.' },
     ],
     before: {
       label: 'Reading parlor',
@@ -577,7 +577,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1840s', text: 'Built for a Camden shipwright, its long back roof turned to the north wind off the hills.' },
       { year: '1910', text: 'A lean-to kitchen was added on the dark north side, where it stayed for over a century.' },
       { year: '1970s', text: 'Partitions and a dropped ceiling went in, blocking two south windows that look over the harbor.' },
-      { year: '2025', text: 'Daymark restored the chimney mass, moved the kitchen to the light and finished the studio’s latest house.' },
+      { year: '2025', text: 'Northlight restored the chimney mass, moved the kitchen to the light and finished the studio’s latest house.' },
     ],
     before: {
       label: 'Kitchen',

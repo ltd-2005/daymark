@@ -4,7 +4,7 @@ export const team = [
   {
     name: 'Maren Hale',
     role: 'Founder and principal',
-    bio: 'Maren trained in architecture in Boston and moved home to Maine in 2014 to start Daymark. She leads every project from first visit to install.',
+    bio: 'Maren trained in architecture in Boston and moved home to Maine in 2014 to start Northlight. She leads every project from first visit to install.',
     tone: 'oak' as Tone,
   },
   {

@@ -1,11 +1,11 @@
 export const site = {
-  name: 'Daymark',
+  name: 'Northlight',
   descriptor: 'Interior design studio',
   location: 'Portland, Maine',
   tagline: 'Rooms that hold the light.',
   description:
-    'Daymark is an interior design studio in Portland, Maine, designing homes and inns along the coast and inland.',
-  email: 'hello@daymarkinteriors.com',
+    'Northlight is an interior design studio in Portland, Maine, designing homes and inns along the coast and inland.',
+  email: 'hello@northlightinteriors.com',
   phone: '(207) 555-0148',
   phoneHref: 'tel:+12075550148',
   address: ['Studio 3, 211 Danforth Street', 'Portland, ME 04102'],

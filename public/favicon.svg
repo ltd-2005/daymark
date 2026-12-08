@@ -4,6 +4,6 @@
     <mask id="w"><rect x="0" y="0" width="48" height="60" fill="#fff"/><rect x="11" y="43.2" width="26" height="2.1" rx="1.05"/><rect x="15.5" y="48.4" width="17" height="2.1" rx="1.05"/><rect x="20" y="53.6" width="8" height="2.1" rx="1.05"/></mask>
   </defs>
   <path class="c" d="M3.6 58.4V24.4a20.4 20.4 0 0 1 40.8 0v34" fill="none" stroke-width="3.6"/>
-  <path d="M14.2 37.6a9.8 9.8 0 0 1 19.6 0z" fill="#cf5b2a"/>
+  <path d="M24 10.5L33.6 37.6H14.4z" fill="#cf5b2a"/>
   <rect class="c" x="2" y="38.8" width="44" height="21.2" mask="url(#w)" stroke="none"/>
 </svg>

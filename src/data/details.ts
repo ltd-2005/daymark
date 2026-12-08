@@ -348,7 +348,7 @@ export const details: Record<string, Details> = {
       { value: '146', label: 'items, labelled by room' },
     ],
     timeline: [
-      { date: 'Jan 2015', text: 'Daymark’s first commission. Measured in the snow.' },
+      { date: 'Jan 2015', text: 'Northlight’s first commission. Measured in the snow.' },
       { date: 'Mar 2015', text: 'Every piece chosen to fit through a cottage door after a ferry ride.' },
       { date: 'May 2015', text: 'Paneling painted and the porch storm windows removed.' },
       { date: 'Jun 2015', text: 'One ferry, one truck and four days of install.' },

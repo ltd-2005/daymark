@@ -1,6 +1,6 @@
-# Daymark Interiors
+# Northlight Interiors
 
-Website for Daymark, an interior design studio in Portland, Maine. Built with [Astro](https://astro.build), [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering).
+Website for Northlight, an interior design studio in Portland, Maine. Built with [Astro](https://astro.build), [GSAP](https://gsap.com) and [Lenis](https://lenis.darkroom.engineering).
 
 ## Run it locally
 

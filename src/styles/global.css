@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Daymark design tokens
+   Northlight design tokens
    Palette: salt, fog, granite, spruce, ink, one buoy-orange accent.
    Shape rule: images and cards 12px; buttons and toggles full pill;
    the arch (logo, hero frame, portraits) is the only other shape.
@@ -387,7 +387,7 @@ a:hover [data-roll] .roll__b, button:hover [data-roll] .roll__b, a:focus-visible
 .footer__mark { width: clamp(52px, 11.5vw, 170px); flex: none; color: var(--text); overflow: visible; }
 .footer__wordtext {
   font-size: clamp(4.2rem, 19.5vw, 19.5rem); font-stretch: 125%; font-weight: 560; letter-spacing: -0.065em; line-height: 0.74;
-  color: transparent; padding-bottom: 0.02em; margin-bottom: -0.01em;
+  color: transparent; padding-bottom: 0.24em; margin-bottom: -0.23em;
   background:
     radial-gradient(28vw circle at var(--gx, 50%) var(--gy, 50%), var(--accent), transparent 70%),
     linear-gradient(var(--text), var(--text));
@@ -531,6 +531,5 @@ textarea.field__input { min-height: 9rem; resize: vertical; }
 
 /* Footer wordmark: a container-based size so it already fits before the script measures it */
 .footer__brand { container-type: inline-size; }
-.footer__wordtext { font-size: min(19rem, calc((100cqi - 2 * max(4vw, 16px)) / 5.4)); }
-.footer__mark { width: min(11.8rem, calc((100cqi - 2 * max(4vw, 16px)) / 5.4 * 0.62)); }
-.footer__word { max-width: 100%; }
+.footer__wordtext { font-size: min(19rem, calc((min(100cqi, var(--wrap)) - 2 * var(--gutter)) / 7.2)); }
+.footer__mark { width: min(11.8rem, calc((min(100cqi, var(--wrap)) - 2 * var(--gutter)) / 7.2 * 0.62)); }
