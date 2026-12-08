@@ -11,7 +11,7 @@ import { url } from '../lib/url';
 
 interface Props { title?: string; description?: string; page?: string }
 const { title, description = site.description, page = 'page' } = Astro.props;
-const fullTitle = title ? `${title} | Daymark Interiors` : 'Daymark | Interior design studio in Portland, Maine';
+const fullTitle = title ? `${title} | Northlight Interiors` : 'Northlight | Interior design studio in Portland, Maine';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>

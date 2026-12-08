@@ -4,7 +4,7 @@ import { url } from '../lib/url';
 interface Props { class?: string; id?: string }
 const { class: cls = '', id = 'logo' } = Astro.props;
 ---
-<a href={url('/')} class:list={['logo', cls]} aria-label="Daymark, home">
+<a href={url('/')} class:list={['logo', cls]} aria-label="Northlight, home">
   <Mark id={id} />
-  <span class="logo__word" aria-hidden="true">Daymark</span>
+  <span class="logo__word" aria-hidden="true">Northlight</span>
 </a>
