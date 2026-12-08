@@ -2,15 +2,16 @@
 
 usage: python3 tools/make-photos.py <folder with originals> [name ...]
 
-Name each original after its slot in docs/image-prompts.md (for example
-kitchen-toward-harbor-window.jpg or .png). Each one is centre-cropped to the
+Name each original as in docs/image-prompts.md (for example
+36-kitchen-toward-harbor-window.jpg or .png). A leading prompt number such as
+"36-" is ignored, so the plain slot name works too. Each one is centre-cropped to the
 shape it is shown in, resized to the largest it is ever shown at 2x and saved
 to public/photos/. Media.astro picks the files up by name at build time; slots
 without a photo keep their placeholder.
 
 Needs Pillow 11+ (or `pip install pillow pillow-avif-plugin` on older Pillow).
 """
-import json, os, sys
+import json, os, re, sys
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,6 +52,8 @@ if __name__ == '__main__':
         name, ext = os.path.splitext(f)
         if ext.lower() not in EXTS:
             continue
+        if name not in SLOTS:
+            name = re.sub(r'^\d+-', '', name)  # drop the prompt number
         if name not in SLOTS:
             print('skipped (no slot with this name):', f)
             continue
