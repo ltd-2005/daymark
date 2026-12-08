@@ -38,7 +38,7 @@ const room = s.before.label.toLowerCase();
     </div>
 
     <div class="cs-story">
-      <h2 class="h3 cs-story__title" data-split>The story</h2>
+      <h2 class="h3 cs-story__title" data-split>The <em>story</em></h2>
       <div class="cs-story__text">
         {s.story.map((para) => <p data-reveal>{para}</p>)}
       </div>
@@ -52,7 +52,7 @@ const room = s.before.label.toLowerCase();
 
     <div class="cs-history" data-history>
       <div class="cs-history__head">
-        <h2 class="h2" data-split>Before we arrived</h2>
+        <h2 class="h2" data-split>Before we <em>arrived</em></h2>
         <p class="meta" data-reveal>Built {s.built}, {p.town}</p>
       </div>
       <ol class="cs-history__list">
@@ -101,7 +101,7 @@ const room = s.before.label.toLowerCase();
     </div>
 
     <div class="cs-palette">
-      <h2 class="h3" data-split>Material palette</h2>
+      <h2 class="h3" data-split>Material <em>palette</em></h2>
       <div class="swatches">
         {p.palette.map((s) => (
           <div class="swatch" data-reveal>

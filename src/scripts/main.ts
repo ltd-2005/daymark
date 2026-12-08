@@ -223,7 +223,7 @@ addEventListener('pageshow', (e) => {
 /* --------------------------------------------------------------------------
    Split headings and reveals
    -------------------------------------------------------------------------- */
-type Split = { lines: Element[]; words: Element[] };
+type Split = { lines: Element[]; words: Element[]; revert: () => void };
 const splits = new Map<Element, Split>();
 const splitLines = (el: HTMLElement): Split => {
   if (splits.has(el)) return splits.get(el)!;
@@ -291,6 +291,7 @@ function heroIntro() {
   const tl = gsap.timeline();
   const desktop = matchMedia('(min-width: 900px)').matches;
   tl.fromTo(s.lines, { yPercent: 115, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.5, ease: EASE, stagger: 0.12 }, 0.1)
+    .call(() => { s.revert(); splits.delete(title); scatterLetters(); }, [], 1.8)
     .fromTo(fades, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1.2, ease: EASE, stagger: 0.1 }, 0.5);
   if (desktop) {
     tl.fromTo(stage, { clipPath: archClip(1) }, { clipPath: archClip(0), duration: 1.8, ease: 'expo.inOut' }, 0)
@@ -299,6 +300,56 @@ function heroIntro() {
   } else {
     tl.fromTo(stage, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut' }, 0.2);
   }
+}
+
+/* --------------------------------------------------------------------------
+   Hero: the letters of "light" step aside, tilt and swell as the cursor comes
+   near, then spring back. Fine pointers only; still under reduced motion.
+   -------------------------------------------------------------------------- */
+function scatterLetters() {
+  const word = $('[data-scatter]');
+  if (!word || reduced || !finePointer) return;
+  const chars = $$('.scatter__ch', word);
+  const to = chars.map((c) => ({
+    x: gsap.quickTo(c, 'x', { duration: 0.9, ease: 'elastic.out(1, 0.4)' }),
+    y: gsap.quickTo(c, 'y', { duration: 0.9, ease: 'elastic.out(1, 0.4)' }),
+    r: gsap.quickTo(c, 'rotation', { duration: 1.1, ease: 'elastic.out(1, 0.35)' }),
+    s: gsap.quickTo(c, 'scale', { duration: 0.8, ease: 'power3.out' }),
+  }));
+  let centers: { x: number; y: number }[] = [];
+  let size = 100;
+  const measure = () => {
+    size = parseFloat(getComputedStyle(word).fontSize) || 100;
+    centers = chars.map((c) => {
+      const r = c.getBoundingClientRect();
+      const gx = Number(gsap.getProperty(c, 'x')) || 0;
+      const gy = Number(gsap.getProperty(c, 'y')) || 0;
+      return { x: r.left + r.width / 2 - gx, y: r.top + r.height / 2 - gy + scrollY };
+    });
+  };
+  let active = false;
+  const rest = () => { active = false; to.forEach((t) => { t.x(0); t.y(0); t.r(0); t.s(1); }); };
+  addEventListener('resize', () => { centers = []; });
+  addEventListener('pointermove', (e) => {
+    if (!centers.length) measure();
+    const reach = size * 1.6;
+    const py = e.clientY + scrollY;
+    let near = false;
+    centers.forEach((c, i) => {
+      const dx = c.x - e.clientX, dy = c.y - py;
+      const d = Math.hypot(dx, dy) || 1;
+      const f = Math.max(0, 1 - d / reach);
+      if (f > 0) near = true;
+      const push = f * f * size * 0.42;
+      to[i].x((dx / d) * push);
+      to[i].y((dy / d) * push - f * size * 0.08);
+      to[i].r((dx / d) * f * -22 + (i % 2 ? 6 : -6) * f);
+      to[i].s(1 + f * 0.14);
+    });
+    if (near) active = true;
+    else if (active) rest();
+  }, { passive: true });
+  document.addEventListener('pointerleave', rest);
 }
 
 /** Arch clip for the hero window. `shrink` 0..1 collapses it toward the bottom for the intro. */

@@ -105,7 +105,7 @@
 .marquee__track { display: flex; width: max-content; will-change: transform; }
 .marquee__group { display: flex; flex: none; }
 .marquee__item { display: inline-flex; align-items: center; gap: 2rem; padding-right: 2rem; font-size: clamp(2.4rem, 6vw, 5.6rem); font-stretch: 125%; font-weight: 300; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; transition: color 0.4s; }
-.marquee__item:nth-child(odd) { font-style: italic; color: var(--muted); }
+.marquee__item:nth-child(odd) { font-weight: 680; color: var(--muted); }
 .marquee__icon { color: var(--accent); }
 
 /* ---------- Testimonials ---------- */
@@ -698,3 +698,7 @@
 @media (max-width: 899px) { .member { grid-template-columns: 1fr; gap: 0.4rem; } .team__head { grid-template-columns: 1fr; } .team__head .body { justify-self: start; } }
 @media (min-width: 900px) { .bas__tabs { flex-wrap: wrap; overflow: visible; } }
 .atwork__frame .ph__label { left: calc(var(--gutter) + 0.9rem); }
+
+/* Hero: the letters of "light" move away from the cursor */
+.scatter { display: inline-block; white-space: nowrap; }
+.scatter__ch { display: inline-block; will-change: transform; transform-origin: 50% 70%; }
