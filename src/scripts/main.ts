@@ -46,7 +46,7 @@ const pointer = { x: innerWidth / 2, y: innerHeight / 2, tx: 0.5, ty: 0.5, cx: 0
 addEventListener('pointermove', (e) => {
   pointer.x = e.clientX; pointer.y = e.clientY;
   pointer.tx = e.clientX / innerWidth; pointer.ty = e.clientY / innerHeight;
-  const surface = (e.target as HTMLElement).closest?.<HTMLElement>('.spot, .media, .btn');
+  const surface = (e.target as HTMLElement).closest?.<HTMLElement>('.spot, .media, .btn, .svc__row');
   if (surface) {
     const r = surface.getBoundingClientRect();
     surface.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -54,11 +54,16 @@ addEventListener('pointermove', (e) => {
   }
 }, { passive: true });
 if (!reduced) {
+  // Window light follows the pointer. Writes only when the rounded value changes, so a
+  // still pointer costs nothing (a root custom property restyles every placeholder).
+  let lastX = '', lastY = '';
   gsap.ticker.add(() => {
+    if (Math.abs(pointer.tx - pointer.cx) < 0.0005 && Math.abs(pointer.ty - pointer.cy) < 0.0005) return;
     pointer.cx += (pointer.tx - pointer.cx) * 0.06;
     pointer.cy += (pointer.ty - pointer.cy) * 0.06;
-    root.style.setProperty('--px', pointer.cx.toFixed(4));
-    root.style.setProperty('--py', pointer.cy.toFixed(4));
+    const x = pointer.cx.toFixed(3), y = pointer.cy.toFixed(3);
+    if (x !== lastX) { lastX = x; root.style.setProperty('--px', x); }
+    if (y !== lastY) { lastY = y; root.style.setProperty('--py', y); }
   });
 }
 
@@ -250,7 +255,7 @@ function setupReveals() {
   $$('[data-reveal-media]').forEach((el) => {
     const inner = $('.media__inner', el);
     const arch = el.classList.contains('media--arch');
-    const r = arch ? 'round 50vw 50vw 12px 12px' : 'round 12px';
+    const r = arch ? 'round 50vw 50vw 6px 6px' : 'round 6px';
     const tl = gsap.timeline({ paused: true });
     tl.fromTo(el, { clipPath: `inset(100% 0% 0% 0% ${r})` }, { clipPath: `inset(0% 0% 0% 0% ${r})`, duration: 1.5, ease: 'expo.inOut' });
     if (inner) tl.fromTo(inner, { scale: 1.35 }, { scale: 1, duration: 1.9, ease: EASE }, 0);
@@ -304,7 +309,7 @@ function archClip(shrink = 0) {
   const top = navH + h * 0.03 + (h * 0.88 - navH) * shrink;
   const bottom = h * 0.05;
   const rad = (w - left - right) / 2;
-  return `inset(${top}px ${right}px ${bottom}px ${left}px round ${rad}px ${rad}px 12px 12px)`;
+  return `inset(${top}px ${right}px ${bottom}px ${left}px round ${rad}px ${rad}px 6px 6px)`;
 }
 
 function heroScroll() {
@@ -363,7 +368,9 @@ function workPan() {
     ScrollTrigger.addEventListener('scrollEnd', () => skewTo(0));
     // Cards rise into place as they enter from the right
     cards.forEach((card) => {
-      gsap.fromTo(card, { y: 90, rotate: 2 }, {
+      // Only the image rises, so the title below never drifts over the progress line
+      const media = card.querySelector('.media') || card;
+      gsap.fromTo(media, { y: 60, rotate: 1.5 }, {
         y: 0, rotate: 0, ease: 'power2.out',
         scrollTrigger: { trigger: card, containerAnimation: tween, start: 'left 105%', end: 'left 70%', scrub: true },
       });
@@ -374,27 +381,175 @@ function workPan() {
 
 /* Services: hover or focus opens a panel */
 function servicesAccordion() {
-  const panels = $$('[data-svc-panel]');
-  if (!panels.length) return;
-  const activate = (p: HTMLElement) => panels.forEach((x) => { x.classList.toggle('is-active', x === p); x.setAttribute('aria-expanded', String(x === p)); });
-  panels.forEach((p) => {
-    p.addEventListener('pointerenter', () => { if (finePointer) activate(p); });
-    p.addEventListener('focus', () => activate(p));
-    p.addEventListener('click', () => activate(p));
-    p.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(p); } });
+  const rows = $$('[data-svc-row]');
+  if (!rows.length) return;
+  rows.forEach((row) => {
+    const btn = $<HTMLButtonElement>('.svc__trigger', row)!;
+    btn.addEventListener('click', () => {
+      const open = !row.classList.contains('is-open');
+      rows.forEach((r) => {
+        const on = r === row ? open : false;
+        r.classList.toggle('is-open', on);
+        $('.svc__trigger', r)!.setAttribute('aria-expanded', String(on));
+      });
+      setTimeout(() => ScrollTrigger.refresh(), 950);
+    });
   });
 }
 
-/* Process: earlier cards shrink back as the next one stacks on top */
-function processStack() {
-  const cards = $$('[data-stack-card]');
-  if (!cards.length || reduced) return;
-  cards.forEach((card, i) => {
-    const next = cards[i + 1];
-    if (!next) return;
-    gsap.fromTo(card, { scale: 1, filter: 'brightness(1) saturate(1)' }, {
-      scale: 0.9 + i * 0.012, filter: 'brightness(0.86) saturate(0.85)', ease: 'none',
-      scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true },
+/* Process: the rail fills with scroll and each stage lights up as it passes */
+function processSteps() {
+  const sec = $('[data-steps]');
+  if (!sec) return;
+  const fill = $('[data-steps-fill]', sec);
+  const steps = $$('[data-step]', sec);
+  if (reduced) {
+    sec.classList.add('steps--static');
+    steps.forEach((s) => s.classList.add('is-on'));
+    fill?.style.setProperty('--fill', '1');
+    return;
+  }
+  const list = $('.steps__list', sec)!;
+  let last = '';
+  ScrollTrigger.create({
+    trigger: list, start: 'top 62%', end: 'bottom 62%',
+    onUpdate: (self) => {
+      const v = self.progress.toFixed(3);
+      if (v !== last) { last = v; fill?.style.setProperty('--fill', v); }
+    },
+  });
+  steps.forEach((step) => ScrollTrigger.create({
+    trigger: step, start: 'top 64%', end: 'max',
+    onToggle: (self) => step.classList.toggle('is-on', self.isActive),
+  }));
+}
+
+/* History: pinned list; the year rolls and the photo swaps with scroll direction */
+function years() {
+  const sec = $('[data-years]');
+  if (!sec) return;
+  const items = $$('[data-year-item]', sec);
+  const imgs = $$('[data-year-img]', sec);
+  const odos = $$('[data-odo]', sec);
+  const media = $('.years__media', sec);
+  const pin = $('[data-years-pin]', sec)!;
+  let current = -1;
+  const show = (i: number) => {
+    if (i === current) return;
+    const dir = i > current ? 'down' : 'up';
+    current = i;
+    if (media) media.dataset.dir = dir;
+    items.forEach((el, k) => el.classList.toggle('is-active', k === i));
+    imgs.forEach((el, k) => { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
+    const y = String(items[i].dataset.year).slice(2);
+    odos.forEach((o, k) => {
+      o.style.setProperty('--d', y[k]);
+      const digit = o.children[+y[k]] as HTMLElement | undefined;
+      if (digit) o.style.width = `${digit.offsetWidth}px`;
+    });
+  };
+  show(0);
+  const desktop = matchMedia('(min-width: 900px)').matches;
+  if (reduced || !desktop) {
+    if (!desktop) sec.classList.add('years--static');
+    items.forEach((el, i) => ScrollTrigger.create({ trigger: el, start: 'top 60%', end: 'bottom 60%', onToggle: (s) => { if (s.isActive) show(i); } }));
+    return;
+  }
+  ScrollTrigger.create({
+    trigger: pin, pin, start: () => `top top+=${Math.max(0, (innerHeight - pin.offsetHeight) / 2)}`,
+    end: () => `+=${items.length * innerHeight * 0.45}`, anticipatePin: 1, invalidateOnRefresh: true,
+    onUpdate: (self) => show(Math.min(items.length - 1, Math.floor(self.progress * items.length))),
+  });
+  items.forEach((el, i) => $('a', el)?.addEventListener('focus', () => show(i)));
+}
+
+/* Before and after: tabs switch houses; the new pair opens from the bottom */
+function beforeAfterTabs() {
+  const sec = $('[data-bas]');
+  if (!sec) return;
+  const tabs = $$<HTMLButtonElement>('[data-bas-tab]', sec);
+  const panels = $$('[data-bas-panel]', sec);
+  const tabRow = $('.bas__tabs', sec);
+  const select = (i: number, focus = false) => {
+    tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    panels.forEach((p, k) => { p.hidden = k !== i; });
+    if (focus) tabs[i].focus({ preventScroll: true });
+    if (tabRow) {
+      const t = tabs[i];
+      const left = t.offsetLeft - (tabRow.clientWidth - t.offsetWidth) / 2;
+      tabRow.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+    }
+    const ba = $('[data-ba]', panels[i]);
+    if (!ba || reduced) return;
+    gsap.fromTo(ba, { clipPath: 'inset(0% 0% 100% 0% round 6px)' }, { clipPath: 'inset(0% 0% 0% 0% round 6px)', duration: 1.1, ease: 'expo.inOut' });
+    gsap.fromTo($$('.media__inner', ba), { scale: 1.18 }, { scale: 1, duration: 1.6, ease: EASE });
+    const o = { v: 82 };
+    gsap.to(o, { v: 50, duration: 1.6, ease: 'expo.inOut', delay: 0.2, onUpdate: () => (ba as any)._setPos?.(o.v) });
+    gsap.fromTo($$('.bas__notes > *', panels[i]), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.9, ease: EASE, stagger: 0.07, delay: 0.25 });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(i));
+    t.addEventListener('keydown', (e) => {
+      const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (k) { e.preventDefault(); select((i + k + tabs.length) % tabs.length, true); }
+    });
+  });
+}
+
+/* Styles: the preview swaps as the pointer or focus moves down the list */
+function stylesList() {
+  const sec = $('[data-styles]');
+  if (!sec) return;
+  const rows = $$('[data-style-row]', sec);
+  const cards = $$('[data-style-card]', sec);
+  let current = 0;
+  const show = (i: number) => {
+    if (i === current) return;
+    const leaving = cards[current];
+    leaving.classList.replace('is-active', 'is-leaving');
+    setTimeout(() => leaving.classList.toggle('is-leaving', false), 900);
+    rows[current].classList.toggle('is-active', false);
+    current = i;
+    cards[i].classList.toggle('is-leaving', false);
+    cards[i].classList.add('is-active');
+    rows[i].classList.add('is-active');
+  };
+  rows.forEach((r, i) => {
+    r.addEventListener('pointerenter', () => { if (finePointer) show(i); });
+    r.addEventListener('focus', () => show(i));
+  });
+}
+
+/* The studio at work: the inset photo opens to full bleed as it scrolls in */
+function atWork() {
+  const frame = $('[data-atwork-frame]');
+  if (!frame || reduced || !matchMedia('(min-width: 900px)').matches) return;
+  const inner = $('.media__inner', frame);
+  const g = () => getComputedStyle(root).getPropertyValue('--gutter').trim() || '3rem';
+  gsap.fromTo(frame, { clipPath: () => `inset(6% ${g()} 6% ${g()} round 6px)` }, {
+    clipPath: 'inset(0% 0px 0% 0px round 0px)', ease: 'none',
+    scrollTrigger: { trigger: frame, start: 'top 85%', end: 'top 15%', scrub: true, invalidateOnRefresh: true },
+  });
+  if (inner) gsap.fromTo(inner, { scale: 1.22, yPercent: -4 }, { scale: 1, yPercent: 4, ease: 'none', scrollTrigger: { trigger: frame, start: 'top bottom', end: 'bottom top', scrub: true } });
+}
+
+/* Questions: chips select an answer */
+function askChips() {
+  const sec = $('[data-ask]');
+  if (!sec) return;
+  const chips = $$<HTMLButtonElement>('[data-ask-chip]', sec);
+  const panels = $$('[data-ask-panel]', sec);
+  const select = (i: number, focus = false) => {
+    chips.forEach((c, k) => { c.setAttribute('aria-selected', String(k === i)); c.tabIndex = k === i ? 0 : -1; });
+    panels.forEach((p, k) => { p.hidden = k !== i; });
+    if (focus) chips[i].focus();
+    if (!reduced) gsap.fromTo($$('p', panels[i]), { opacity: 0, y: 18, filter: 'blur(4px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: EASE, stagger: 0.06, clearProps: 'filter' });
+  };
+  chips.forEach((c, i) => {
+    c.addEventListener('click', () => select(i));
+    c.addEventListener('keydown', (e) => {
+      const k = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (k) { e.preventDefault(); select((i + k + chips.length) % chips.length, true); }
     });
   });
 }
@@ -507,6 +662,26 @@ function glows() {
     }
   }
   $('[data-to-top]')?.addEventListener('click', () => scrollTo(0));
+  fitFooterWord();
+  let t = 0;
+  addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(fitFooterWord, 120); });
+}
+
+/** Size the footer wordmark so mark + word fill the content width exactly, at any width or zoom. */
+function fitFooterWord() {
+  const row = $('.footer__word');
+  const word = $('.footer__wordtext');
+  const mark = $('.footer__mark');
+  if (!row || !word || !mark) return;
+  const cs = getComputedStyle(row);
+  const avail = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const gap = parseFloat(cs.columnGap) || 0;
+  word.style.fontSize = '100px';
+  const wordW = word.getBoundingClientRect().width;
+  // The mark is sized relative to the word (about 0.62 of its font size)
+  const size = Math.max(40, (avail - gap) / (wordW / 100 + 0.62) - 2);
+  word.style.fontSize = `${size.toFixed(2)}px`;
+  mark.style.width = `${(size * 0.62).toFixed(2)}px`;
 }
 
 /* --------------------------------------------------------------------------
@@ -662,13 +837,14 @@ function caseStudy() {
   if (hero && !reduced) {
     const media = $('.cs-hero__media', hero);
     const content = $('.cs-hero__content', hero);
-    gsap.fromTo(media, { scale: 1.25, clipPath: 'inset(12% 8% 12% 8% round 24px)' }, { scale: 1.05, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2, ease: 'expo.inOut', delay: 0.1 });
+    gsap.fromTo(media, { scale: 1.25, clipPath: 'inset(12% 8% 12% 8% round 12px)' }, { scale: 1.05, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 2, ease: 'expo.inOut', delay: 0.1 });
     gsap.to(media, { yPercent: 18, scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to(content, { yPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '30% top', end: 'bottom top', scrub: true } });
   }
   $$('[data-ba]').forEach((ba) => {
     const range = $<HTMLInputElement>('input', ba)!;
     const set = (v: number) => { ba.style.setProperty('--pos', `${v}%`); range.value = String(v); };
+    (ba as any)._setPos = set;
     let dragging = false;
     const fromEvent = (e: PointerEvent) => {
       const r = ba.getBoundingClientRect();
@@ -687,6 +863,21 @@ function caseStudy() {
 
 /* Studio and services page extras */
 function extras() {
+  const hist = $('[data-history]');
+  if (hist && !reduced) {
+    const fill = $('[data-history-fill]', hist);
+    const items = $$('[data-history-item]', hist);
+    gsap.set(items, { opacity: 0.25 });
+    if (fill) fill.style.setProperty('--fill', '0');
+    ScrollTrigger.create({
+      trigger: hist, start: 'top 70%', once: true,
+      onEnter: () => {
+        const o = { v: 0 };
+        gsap.to(o, { v: 1, duration: 2.2, ease: 'power2.inOut', onUpdate: () => fill?.style.setProperty('--fill', o.v.toFixed(3)) });
+        gsap.to(items, { opacity: 1, duration: 0.9, ease: EASE, stagger: 0.45 });
+      },
+    });
+  }
   const tl = $('[data-timeline]');
   if (tl) {
     const fill = $('.timeline__fill', tl);
@@ -774,9 +965,53 @@ function prepareIntro() {
   if (stage) gsap.set(stage, { clipPath: matchMedia('(min-width: 900px)').matches ? archClip(1) : 'inset(100% 0% 0% 0%)' });
 }
 
+
+/* --------------------------------------------------------------------------
+   Photos: load ahead of the scroll so nothing is blank when it arrives.
+   Within two screens loads now; after the page settles, the rest queue in
+   nearest first, three at a time. Save-Data and 2G only get the near part.
+   -------------------------------------------------------------------------- */
+function loadAhead() {
+  const lazy = $$<HTMLImageElement>('img[loading="lazy"]');
+  const settle = (img: HTMLImageElement) => new Promise<void>((res) => {
+    const done = () => { img.classList.add('ok'); (img.decode ? img.decode() : Promise.resolve()).then(() => res(), () => res()); };
+    if (img.complete) done();
+    else { img.addEventListener('load', done, { once: true }); img.addEventListener('error', () => { img.classList.add('ok'); res(); }, { once: true }); }
+  });
+  $$<HTMLImageElement>('.media img').forEach((img) => { settle(img); });
+  if (!lazy.length) return;
+  const started = new WeakMap<HTMLImageElement, Promise<void>>();
+  const fetchNow = (img: HTMLImageElement) => {
+    if (!started.has(img)) { img.loading = 'eager'; started.set(img, settle(img)); }
+    return started.get(img)!;
+  };
+  const near = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { near.unobserve(e.target); fetchNow(e.target as HTMLImageElement); }
+  }), { rootMargin: '200% 0px' });
+  lazy.forEach((img) => near.observe(img));
+  const c = (navigator as any).connection || {};
+  if (c.saveData || /2g/.test(c.effectiveType || '')) return;
+  const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
+  const go = () => {
+    const mid = innerHeight / 2;
+    const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
+    const next = (): void => { const j = q.shift(); if (j) fetchNow(j.img).then(next, next); };
+    for (let k = 0; k < 3; k++) next();
+  };
+  if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
+}
+
 async function boot() {
+  // Photos fade in once loaded (the hero included, so it is ready under the loader)
+  $$<HTMLImageElement>('.media img').forEach((img) => {
+    const ok = () => img.classList.add('ok');
+    if (img.complete) ok(); else { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true }); }
+  });
   manifesto();
   servicesAccordion();
+  beforeAfterTabs();
+  stylesList();
+  askChips();
   quotes();
   forms();
   faq();
@@ -785,11 +1020,14 @@ async function boot() {
   workIndex();
   const fontsReady = (document as any).fonts?.ready ?? Promise.resolve();
   await fontsReady;
+  fitFooterWord();
   prepareIntro();
   setupReveals();
   heroScroll();
   workPan();
-  processStack();
+  years();
+  processSteps();
+  atWork();
   marquee();
   caseStudy();
   extras();
@@ -798,6 +1036,7 @@ async function boot() {
   heroIntro();
   pageIntro();
   ScrollTrigger.refresh();
+  loadAhead();
 }
 
 boot();

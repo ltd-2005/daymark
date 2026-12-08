@@ -1,14 +1,20 @@
 ---
 /**
- * Image slot. Without `src` it renders a designed placeholder: a room-like wall and floor
- * with patches of window light that drift with the pointer. Pass `src` to drop in a real photo.
+ * Image slot. Each slot has a photo name taken from its label (or set with `photo`).
+ * When public/photos/<name>.webp exists (built by tools/make-photos.py) it renders a
+ * <picture> with AVIF and WebP. Otherwise it renders a designed placeholder: a room-like
+ * wall and floor with patches of window light that drift with the pointer.
  */
+import fs from 'node:fs';
+import path from 'node:path';
 import type { Tone } from '../data/projects';
+import { url } from '../lib/url';
+import { photoName, photoSize } from '../lib/photos';
 interface Props {
   tone?: Tone;
   label: string;
   ratio?: string;
-  src?: string;
+  photo?: string;
   alt?: string;
   class?: string;
   shape?: 'rect' | 'arch';
@@ -17,18 +23,29 @@ interface Props {
   eager?: boolean;
   showLabel?: boolean;
 }
-const { tone = 'fog', label, ratio = '4/5', src, alt, class: cls = '', shape = 'rect', parallax = true, reveal = true, eager = false, showLabel = true } = Astro.props;
+const { tone = 'fog', label, ratio = '4/5', photo, alt, class: cls = '', shape = 'rect', parallax = true, reveal = true, eager = false, showLabel = true } = Astro.props;
+const name = photo ?? photoName(label);
+const dir = path.join(process.cwd(), 'public', 'photos');
+const has = fs.existsSync(path.join(dir, `${name}.webp`));
+const hasAvif = has && fs.existsSync(path.join(dir, `${name}.avif`));
+const [w, h] = photoSize(ratio);
+const text = alt ?? label.replace(/^[A-Za-z ]+: /, '').replace(/, \d+:\d+$/, '').replace(/, full bleed$/, '');
 ---
 <figure
-  class:list={['media', `tone-${tone}`, shape === 'arch' && 'media--arch', cls]}
+  class:list={['media', `tone-${tone}`, shape === 'arch' && 'media--arch', has && 'media--photo', cls]}
   style={`--ratio:${ratio}`}
   data-reveal-media={reveal ? '' : undefined}
+  data-photo={name}
+  data-ratio={ratio}
 >
   <div class="media__inner" data-parallax={parallax ? '' : undefined}>
-    {src ? (
-      <img src={src} alt={alt ?? label} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    {has ? (
+      <picture>
+        {hasAvif && <source type="image/avif" srcset={url(`/photos/${name}.avif`)} />}
+        <img src={url(`/photos/${name}.webp`)} alt={text} width={w} height={h} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+      </picture>
     ) : (
-      <div class="ph" role="img" aria-label={`Placeholder image: ${label}`}>
+      <div class="ph" role="img" aria-label={`Photo to come: ${text}`}>
         <span class="ph__floor"></span>
         <span class="ph__patch ph__patch--a"></span>
         <span class="ph__patch ph__patch--b"></span>
@@ -37,5 +54,5 @@ const { tone = 'fog', label, ratio = '4/5', src, alt, class: cls = '', shape = '
     )}
   </div>
   <span class="media__sheen" aria-hidden="true"></span>
-  {!src && showLabel && <figcaption class="ph__label">{label}</figcaption>}
+  {!has && showLabel && <figcaption class="ph__label">{label}</figcaption>}
 </figure>
