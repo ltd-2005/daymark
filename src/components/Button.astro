@@ -10,6 +10,6 @@ const Tag = href ? 'a' : 'button';
   type={href ? undefined : type}
   class:list={['btn', `btn--${variant}`, cls]}
 >
-  <span class="btn__label" data-roll><slot /></span>
+  <span class="btn__label"><slot /></span>
   <Icon name={icon} class="btn__icon" size={18} />
 </Tag>
