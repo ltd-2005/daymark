@@ -32,6 +32,62 @@ const scrollTo = (target: number | string | HTMLElement) => {
 };
 
 /* --------------------------------------------------------------------------
+   Scrollbar that never disappears.
+   - The page bar is always rendered (CSS: overflow-y: scroll). While Lenis is stopped
+     (loader, menu, lightbox, transitions) we block input here instead of using overflow:hidden.
+   - If the browser draws an overlay bar that auto-hides (macOS, iOS, Android), a fixed
+     draggable indicator takes over.
+   -------------------------------------------------------------------------- */
+const scrollKeys = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
+const isLocked = () => !!lenis?.isStopped;
+const inField = (t: EventTarget | null) => t instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
+addEventListener('wheel', (e) => { if (isLocked()) e.preventDefault(); }, { passive: false });
+addEventListener('touchmove', (e) => { if (isLocked()) e.preventDefault(); }, { passive: false });
+addEventListener('keydown', (e) => { if (isLocked() && scrollKeys.has(e.key) && !inField(e.target) && !(e.target instanceof HTMLButtonElement && e.key === ' ')) e.preventDefault(); });
+
+const sbar = document.createElement('div');
+sbar.className = 'sbar';
+sbar.setAttribute('aria-hidden', 'true');
+sbar.innerHTML = '<div class="sbar__track"></div><div class="sbar__thumb"></div>';
+document.body.appendChild(sbar);
+const sbThumb = sbar.querySelector<HTMLElement>('.sbar__thumb')!;
+let sbDrag: { y: number; top: number } | null = null;
+const sbLayout = () => {
+  const de = document.documentElement;
+  const overlay = innerWidth - de.clientWidth < 2; // no gutter means an overlay bar
+  sbar.classList.toggle('is-on', overlay);
+  if (!overlay) return;
+  const max = Math.max(1, de.scrollHeight - innerHeight);
+  const h = Math.max(40, (innerHeight / Math.max(de.scrollHeight, 1)) * innerHeight);
+  const top = (scrollY / max) * (innerHeight - h);
+  sbThumb.style.height = `${Math.min(h, innerHeight)}px`;
+  sbThumb.style.transform = `translateY(${Math.max(0, top)}px)`;
+};
+sbThumb.addEventListener('pointerdown', (e) => {
+  sbThumb.setPointerCapture(e.pointerId);
+  sbDrag = { y: e.clientY, top: scrollY };
+  sbar.classList.add('is-drag');
+  e.preventDefault();
+});
+sbThumb.addEventListener('pointermove', (e) => {
+  if (!sbDrag) return;
+  const de = document.documentElement;
+  const h = sbThumb.offsetHeight;
+  const ratio = (de.scrollHeight - innerHeight) / Math.max(1, innerHeight - h);
+  const y = sbDrag.top + (e.clientY - sbDrag.y) * ratio;
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+  else window.scrollTo(0, y);
+});
+const sbEnd = () => { sbDrag = null; sbar.classList.remove('is-drag'); };
+sbThumb.addEventListener('pointerup', sbEnd);
+sbThumb.addEventListener('pointercancel', sbEnd);
+addEventListener('scroll', sbLayout, { passive: true });
+addEventListener('resize', sbLayout);
+addEventListener('load', sbLayout);
+if ('ResizeObserver' in window) new ResizeObserver(sbLayout).observe(document.body);
+sbLayout();
+
+/* --------------------------------------------------------------------------
    Rolling labels: duplicate text so it can roll on hover
    -------------------------------------------------------------------------- */
 $$('[data-roll]').forEach((el) => {
