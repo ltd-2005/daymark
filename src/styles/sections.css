@@ -421,8 +421,7 @@
   .hero__aside { display: none; }
   .manifesto__float { display: none; }
   .work-pan__sticky { min-height: auto; }
-  .work-pan__track { overflow-x: auto; scroll-snap-type: x mandatory; width: auto; padding-bottom: 1rem; scrollbar-width: none; }
-  .work-pan__track::-webkit-scrollbar { display: none; }
+  .work-pan__track { overflow-x: auto; scroll-snap-type: x mandatory; width: auto; padding-bottom: 1rem; }
   .work-card { scroll-snap-align: start; }
   .work-card--tall { width: 72vw; }
   .work-card--wide { width: 84vw; }

@@ -69,7 +69,24 @@
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
+/* Scrollbar: the page bar is always rendered (never overflow:hidden, never auto-hidden).
+   Scrolling is locked in JS while the loader, menu or lightbox is open, so the bar stays. */
+html, .lenis.lenis-stopped { overflow-y: scroll; scrollbar-gutter: stable; }
+html { --sb-thumb: color-mix(in oklab, var(--granite) 70%, transparent); --sb-thumb-hover: var(--accent); --sb-track: color-mix(in oklab, var(--text) 6%, var(--bg)); }
+:root[data-theme='dark'] { --sb-thumb: color-mix(in oklab, #9aa39e 55%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) var(--sb-track); }
+*::-webkit-scrollbar { width: 10px; height: 10px; background: var(--sb-track); }
+*::-webkit-scrollbar-track { background: var(--sb-track); }
+*::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 999px; border: 2px solid var(--sb-track); background-clip: padding-box; min-height: 40px; }
+*::-webkit-scrollbar-thumb:hover, *::-webkit-scrollbar-thumb:active { background: var(--sb-thumb-hover); background-clip: padding-box; }
+*::-webkit-scrollbar-corner { background: var(--sb-track); }
+/* Fallback indicator, shown by JS only when the browser draws an overlay (auto-hiding) scrollbar */
+.sbar { position: fixed; top: 0; right: 0; bottom: 0; width: 14px; z-index: 130; pointer-events: none; display: none; }
+.sbar.is-on { display: block; }
+.sbar__track { position: absolute; inset: 0; background: var(--sb-track); opacity: 0.6; }
+.sbar__thumb { position: absolute; right: 3px; top: 0; width: 7px; min-height: 40px; border-radius: 999px; background: var(--sb-thumb); pointer-events: auto; touch-action: none; cursor: grab; transition: background-color 0.2s, width 0.2s, right 0.2s; }
+.sbar__thumb:hover, .sbar.is-drag .sbar__thumb { background: var(--sb-thumb-hover); width: 9px; right: 2px; }
+.sbar.is-drag .sbar__thumb { cursor: grabbing; }
 body {
   margin: 0;
   background: var(--bg);
