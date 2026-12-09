@@ -17,11 +17,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
         item.label === 'Work' ? (
           <div class="nav__item nav__item--mega" data-mega-root>
             <a href={url(item.href)} class:list={['nav__link', isActive(item.href) && 'is-active']} aria-haspopup="true" aria-expanded="false" data-mega-trigger>
-              <span data-roll>{item.label}</span>
+              <span>{item.label}</span>
             </a>
           </div>
         ) : (
-          <a href={url(item.href)} class:list={['nav__link', isActive(item.href) && 'is-active']}><span data-roll>{item.label}</span></a>
+          <a href={url(item.href)} class:list={['nav__link', isActive(item.href) && 'is-active']}><span>{item.label}</span></a>
         )
       ))}
     </nav>

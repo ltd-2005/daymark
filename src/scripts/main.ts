@@ -88,14 +88,6 @@ if ('ResizeObserver' in window) new ResizeObserver(sbLayout).observe(document.bo
 sbLayout();
 
 /* --------------------------------------------------------------------------
-   Rolling labels: duplicate text so it can roll on hover
-   -------------------------------------------------------------------------- */
-$$('[data-roll]').forEach((el) => {
-  const text = el.textContent?.trim() ?? '';
-  el.innerHTML = `<span class="roll__a">${text}</span><span class="roll__b" aria-hidden="true">${text}</span>`;
-});
-
-/* --------------------------------------------------------------------------
    Pointer: global light position (--px/--py) plus local light on hovered surfaces
    -------------------------------------------------------------------------- */
 const pointer = { x: innerWidth / 2, y: innerHeight / 2, tx: 0.5, ty: 0.5, cx: 0.5, cy: 0.5 };

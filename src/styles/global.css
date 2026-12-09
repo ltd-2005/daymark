@@ -158,13 +158,6 @@ em, i, cite, var, dfn { font-style: normal; }
 }
 .link:hover::after, .link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
 
-/* Rolling label: text slides up and a copy slides in */
-[data-roll] { display: inline-block; position: relative; overflow: hidden; vertical-align: top; }
-[data-roll] .roll__a, [data-roll] .roll__b { display: block; transition: transform 0.6s var(--ease-out); }
-[data-roll] .roll__b { position: absolute; inset: 0; transform: translateY(105%); }
-a:hover [data-roll] .roll__a, button:hover [data-roll] .roll__a, a:focus-visible [data-roll] .roll__a { transform: translateY(-105%); }
-a:hover [data-roll] .roll__b, button:hover [data-roll] .roll__b, a:focus-visible [data-roll] .roll__b { transform: translateY(0); }
-
 /* ---------- Icons ---------- */
 .icon { display: inline-flex; line-height: 0; }
 
