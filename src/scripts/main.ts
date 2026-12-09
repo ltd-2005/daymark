@@ -514,6 +514,21 @@ function heroScroll() {
   });
 }
 
+/* Hero bulbs and cursor lamp: three.js is fetched only after the page has loaded and gone idle */
+function heroLamp() {
+  const hero = $('[data-hero]');
+  const canvas = $<HTMLCanvasElement>('[data-hero-gl]');
+  if (!hero || !canvas || reduced) return;
+  const c = (navigator as any).connection || {};
+  if (c.saveData || /2g/.test(c.effectiveType || '')) { hero.classList.add('hero--nogl'); return; }
+  const go = () => {
+    const idle = (window as any).requestIdleCallback as undefined | ((f: () => void, o?: object) => void);
+    const run = () => import('./hero-scene').then((m) => m.startHeroScene(hero, canvas)).catch(() => hero.classList.add('hero--nogl'));
+    if (idle) idle(run, { timeout: 2500 }); else setTimeout(run, 600);
+  };
+  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+}
+
 /* Manifesto: words fill in with scroll */
 function manifesto() {
   const el = $('[data-words]');
@@ -1440,6 +1455,7 @@ async function boot() {
   await runLoader();
   await runCurtain();
   heroIntro();
+  heroLamp();
   pageIntro();
   introPills();
   ScrollTrigger.refresh();
