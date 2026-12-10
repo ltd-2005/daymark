@@ -478,7 +478,9 @@ function heroScroll() {
     tl.fromTo(stage, { clipPath: () => archClip(0) }, { clipPath: 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)', ease: 'power2.inOut', immediateRender: false }, 0)
       .to($('[data-hero-scale]', hero), { scale: 1, ease: 'none' }, 0)
       .to($('[data-hero-content]', hero), { yPercent: -18, opacity: 0, ease: 'power1.in' }, 0)
-      .to($('[data-hero-aside]', hero), { yPercent: -160, rotate: 8, opacity: 0, ease: 'power1.in' }, 0)
+      // fromTo with an explicit start: prepareIntro() sets the aside to opacity 0 before this runs, and a plain .to()
+      // would record that 0 as its start, so the photo would vanish on the first pixel of scroll
+      .fromTo($('[data-hero-aside]', hero), { yPercent: 0, rotate: 0, opacity: 1 }, { yPercent: -160, rotate: 8, opacity: 0, ease: 'power1.in', immediateRender: false }, 0)
       .to($('[data-hero-caption]', hero), { opacity: 1, y: 0, pointerEvents: 'auto', duration: 0.3 }, 0.7);
     return () => {};
   });
