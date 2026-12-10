@@ -418,55 +418,23 @@ function heroIntro() {
 }
 
 /* --------------------------------------------------------------------------
-   Hero: the letters of "light" step aside, tilt and swell as the cursor comes
-   near, then spring back. Fine pointers only; still under reduced motion.
+   Hero: on hover the word "light" grows a little toward the lower right and lights up,
+   letter by letter. HERO_GROW is also counted in fitHeroTitle(), so the grown word can
+   never reach the arched photo. Fine pointers only. Under reduced motion it only lights up.
    -------------------------------------------------------------------------- */
+const HERO_GROW = 1.12;
 function scatterLetters() {
   const word = $('[data-scatter]');
-  if (!word || reduced || !finePointer) return;
-  const chars = $$('.scatter__ch', word);
-  const to = chars.map((c) => ({
-    x: gsap.quickTo(c, 'x', { duration: 0.9, ease: 'elastic.out(1, 0.4)' }),
-    y: gsap.quickTo(c, 'y', { duration: 0.9, ease: 'elastic.out(1, 0.4)' }),
-    r: gsap.quickTo(c, 'rotation', { duration: 1.1, ease: 'elastic.out(1, 0.35)' }),
-    s: gsap.quickTo(c, 'scale', { duration: 0.8, ease: 'power3.out' }),
-  }));
-  let centers: { x: number; y: number; hw: number }[] = [];
-  let size = 100;
-  let wall = Infinity;
-  const measure = () => {
-    size = parseFloat(getComputedStyle(word).fontSize) || 100;
-    centers = chars.map((c) => {
-      const r = c.getBoundingClientRect();
-      const gx = Number(gsap.getProperty(c, 'x')) || 0;
-      const gy = Number(gsap.getProperty(c, 'y')) || 0;
-      return { x: r.left + r.width / 2 - gx, y: r.top + r.height / 2 - gy + scrollY, hw: r.width / 2 };
-    });
-    wall = matchMedia('(min-width: 900px)').matches ? innerWidth * 0.55 - HERO_GAP() * 0.6 : innerWidth - 16;
+  if (!word || !finePointer) return;
+  $$('.scatter__ch', word).forEach((c, i) => c.style.setProperty('--i', String(i)));
+  gsap.set(word, { transformOrigin: '0% 15%' });
+  const set = (on: boolean) => {
+    word.classList.toggle('is-lit', on);
+    if (reduced) return;
+    gsap.to(word, { scale: on ? HERO_GROW : 1, duration: on ? 0.7 : 0.9, ease: on ? 'expo.out' : 'power3.out', overwrite: 'auto' });
   };
-  let active = false;
-  const rest = () => { active = false; to.forEach((t) => { t.x(0); t.y(0); t.r(0); t.s(1); }); };
-  addEventListener('resize', () => { centers = []; });
-  addEventListener('pointermove', (e) => {
-    if (!centers.length) measure();
-    const reach = size * 1.6;
-    const py = e.clientY + scrollY;
-    let near = false;
-    centers.forEach((c, i) => {
-      const dx = c.x - e.clientX, dy = c.y - py;
-      const d = Math.hypot(dx, dy) || 1;
-      const f = Math.max(0, 1 - d / reach);
-      if (f > 0) near = true;
-      const push = f * f * size * 0.42;
-      to[i].x(Math.min((dx / d) * push, wall - (c.x + c.hw * (1 + f * 0.14))));
-      to[i].y((dy / d) * push - f * size * 0.08);
-      to[i].r((dx / d) * f * -22 + (i % 2 ? 6 : -6) * f);
-      to[i].s(1 + f * 0.14);
-    });
-    if (near) active = true;
-    else if (active) rest();
-  }, { passive: true });
-  document.addEventListener('pointerleave', rest);
+  word.addEventListener('pointerenter', () => set(true));
+  word.addEventListener('pointerleave', () => set(false));
 }
 
 /* Hero: shrink the headline when needed so it never runs into the arched photo */
@@ -481,7 +449,9 @@ function fitHeroTitle() {
   range.selectNodeContents(t);
   const left = t.getBoundingClientRect().left;
   const width = Math.max(...Array.from(range.getClientRects()).map((r) => r.right)) - left;
-  const avail = innerWidth * 0.55 - HERO_GAP() - left;
+  // The hovered word grows toward the right, so keep that room free as well
+  const grow = ($('[data-scatter]')?.offsetWidth ?? 0) * (HERO_GROW - 1);
+  const avail = innerWidth * 0.55 - HERO_GAP() - left - grow;
   if (width > avail) t.style.fontSize = `${Math.floor((css * avail) / width)}px`;
 }
 
@@ -514,7 +484,9 @@ function heroScroll() {
   });
 }
 
-/* Hero bulbs and cursor lamp: three.js is fetched only after the page has loaded and gone idle */
+/* Hero falling bulb: three.js is fetched only once the page is visible (loader done) and has finished
+   loading. The bulb drops exactly 2 s after that moment. Reduced motion, Save-Data, 2G and WebGL
+   failures keep the still picture of the bulb on "Rooms" (and no sound, no dark). */
 function heroLamp() {
   const hero = $('[data-hero]');
   const canvas = $<HTMLCanvasElement>('[data-hero-gl]');
@@ -522,9 +494,8 @@ function heroLamp() {
   const c = (navigator as any).connection || {};
   if (c.saveData || /2g/.test(c.effectiveType || '')) { hero.classList.add('hero--nogl'); return; }
   const go = () => {
-    const idle = (window as any).requestIdleCallback as undefined | ((f: () => void, o?: object) => void);
-    const run = () => import('./hero-scene').then((m) => m.startHeroScene(hero, canvas)).catch(() => hero.classList.add('hero--nogl'));
-    if (idle) idle(run, { timeout: 2500 }); else setTimeout(run, 600);
+    const readyAt = performance.now();
+    import('./hero-scene').then((m) => m.startHeroScene(hero, canvas, readyAt)).catch(() => hero.classList.add('hero--nogl'));
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
