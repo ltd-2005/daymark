@@ -90,24 +90,65 @@
 .note__body .h2 { max-width: 12ch; }
 
 /* ---------- Services accordion ---------- */
-/* ---------- Bento ---------- */
-.bento-sec { padding-block: calc(var(--section) * 0.5) var(--section); display: grid; gap: 1.4rem; }
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(220px, auto); gap: 1rem; margin-top: 1.6rem; }
-.bento__cell { border-radius: var(--radius); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line); padding: 1.6rem; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
-.bento__cell--0 { grid-column: span 6; grid-row: span 2; }
-.bento__cell--1 { grid-column: span 6; }
-.bento__cell--2 { grid-column: span 3; background: var(--deep); color: var(--deep-text); }
-.bento__cell--3 { grid-column: span 3; }
-.bento__cell--4 { grid-column: span 12; flex-direction: row; align-items: flex-end; justify-content: space-between; min-height: 220px; }
-.bento__cell--img { color: #f1f3ee; }
-.bento__ph { position: absolute; inset: 0; z-index: 0; transition: transform 1.4s var(--ease-out); }
-.bento__cell--img:hover .bento__ph { transform: scale(1.05); }
-.bento__cell--img::after { background: linear-gradient(180deg, transparent 40%, rgb(10 16 14 / 0.55)) !important; opacity: 1 !important; }
-.bento__text { position: relative; z-index: 3; display: grid; gap: 0.5rem; max-width: 38ch; }
-.bento__text p { color: inherit; opacity: 0.78; font-size: 0.98rem; }
-.bento__swatches { position: relative; z-index: 3; display: flex; gap: 0; margin-bottom: auto; }
-.bento__swatches i { width: 44px; height: 44px; border-radius: 25%; background: var(--c); box-shadow: 0 0 0 2px var(--deep); margin-right: -10px; transition: transform 0.6s var(--ease-out), margin 0.6s var(--ease-out); }
-.bento__cell--2:hover .bento__swatches i { margin-right: 6px; }
+/* ---------- Materials: scattered ----------
+   Photos and notes sit on a loose 12-column grid, then get pushed off it with offsets,
+   overlaps and small tilts. Rotation and offsets use the individual `rotate` and `translate`
+   properties so GSAP's own transform (reveal, tilt) never fights them. Notes are opaque and
+   always above photos, so text is never covered. */
+.strew-sec { padding-block: calc(var(--section) * 0.5) var(--section); display: grid; gap: 1.4rem; }
+.strew { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1rem; margin-top: 2rem; padding-bottom: 2rem; }
+.sc { position: relative; min-width: 0; }
+.sc--photo { z-index: 1; }
+.sc--photo .media { width: 100%; box-shadow: var(--shadow); }
+.sc--note { align-self: start; z-index: 3; border-radius: var(--radius); background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); padding: 1.4rem 1.5rem 1.6rem; display: grid; gap: 0.5rem; align-content: start; }
+.sc--note p { color: var(--muted); font-size: 0.98rem; max-width: 38ch; }
+.sc--n2 { background: var(--deep); color: var(--deep-text); }
+.sc--n2 p { color: inherit; opacity: 0.78; }
+.sc__plank { display: block; height: 14px; width: 62%; margin: -2.1rem 0 0.5rem -2.2rem; border-radius: 3px; background: linear-gradient(90deg, #cbbba1, #a98b67 55%, #8f7354); rotate: -3deg; box-shadow: 0 8px 14px -8px rgb(10 16 14 / 0.5); }
+.sc__chips { display: flex; margin: -2.4rem 0 0.4rem; }
+.sc__chips i { width: 44px; height: 44px; border-radius: 25%; background: var(--c); box-shadow: 0 0 0 2px var(--deep); margin-right: -8px; transition: translate 0.7s var(--ease-out), rotate 0.7s var(--ease-out); }
+.sc__chips i:nth-child(1) { rotate: -8deg; translate: 0 4px; }
+.sc__chips i:nth-child(2) { rotate: 6deg; translate: 0 -6px; }
+.sc__chips i:nth-child(3) { rotate: -4deg; translate: 0 8px; }
+.sc__chips i:nth-child(4) { rotate: 11deg; translate: 0 -2px; }
+.sc--n2:hover .sc__chips i:nth-child(odd) { translate: -4px -10px; rotate: 0deg; }
+.sc--n2:hover .sc__chips i:nth-child(even) { translate: 6px 8px; rotate: 0deg; }
+
+@media (min-width: 901px) {
+  .sc--p0 { grid-column: 1 / span 5; grid-row: 1 / span 5; rotate: -1.6deg; }
+  .sc--n0 { grid-column: 5 / span 3; grid-row: 1; margin: 2.5rem 0 0 -2.6rem; rotate: 0.8deg; }
+  .sc--n1 { grid-column: 9 / span 4; grid-row: 1 / span 2; margin-top: 7rem; rotate: 1.2deg; }
+  .sc--n2 { grid-column: 6 / span 3; grid-row: 2 / span 2; margin: 3.5rem 0 0 1.4rem; rotate: -1deg; }
+  .sc--p3 { grid-column: 9 / span 3; grid-row: 3 / span 2; margin: 3rem 0 0 2rem; rotate: 2.4deg; }
+  .sc--n3 { grid-column: 6 / span 3; grid-row: 4; margin: 1.5rem 0 0 -1rem; rotate: -0.6deg; }
+  .sc--p4 { grid-column: 4 / span 8; grid-row: 6; margin: -2rem 0 0 0; rotate: -0.9deg; z-index: 0; }
+  .sc--n4 { grid-column: 8 / span 4; grid-row: 6; align-self: end; margin: 0 -1rem -2.4rem 0; rotate: 1.4deg; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .sc--n0 { margin-left: -1.6rem; grid-column: 5 / span 4; }
+  .sc--n1 { grid-column: 9 / span 4; margin-top: 5rem; }
+}
+/* Tablet and phone: one looser, staggered column */
+@media (max-width: 900px) {
+  .strew { grid-template-columns: 1fr; row-gap: 0; padding-bottom: 1rem; }
+  .sc { width: 86%; }
+  .sc--p0 { margin-left: 0; rotate: -1.4deg; width: 78%; }
+  .sc--n0 { margin: -4rem 0 0 auto; rotate: 0.8deg; width: 82%; }
+  .sc--n1 { margin: 2.2rem 0 0 4%; rotate: -0.8deg; width: 84%; }
+  .sc--n2 { margin: 3rem 4% 0 auto; rotate: 1deg; width: 80%; }
+  .sc--p3 { margin: -1.2rem 0 0 8%; rotate: 2deg; width: 56%; }
+  .sc--n3 { margin: -3rem 0 0 auto; rotate: -0.7deg; width: 66%; }
+  .sc--p4 { margin: 2.6rem 0 0 -2%; rotate: -1deg; width: 94%; }
+  .sc--n4 { margin: -2.4rem 2% 0 auto; rotate: 1.2deg; width: 80%; }
+}
+@media (min-width: 560px) and (max-width: 900px) {
+  .sc { width: 62%; }
+  .sc--p0 { width: 56%; }
+  .sc--n0 { width: 58%; }
+  .sc--p3 { width: 40%; }
+  .sc--n3 { width: 50%; }
+  .sc--p4 { width: 80%; }
+}
 
 /* ---------- Testimonials ---------- */
 .quotes { padding-block: var(--section); display: grid; gap: 3rem; }
@@ -401,11 +442,6 @@
    Responsive
    ========================================================================== */
 @media (max-width: 1100px) {
-  .bento { grid-template-columns: repeat(2, 1fr); }
-  .bento__cell--0 { grid-column: span 2; grid-row: span 1; min-height: 360px; }
-  .bento__cell--1 { grid-column: span 2; }
-  .bento__cell--2, .bento__cell--3 { grid-column: span 1; }
-  .bento__cell--4 { grid-column: span 2; }
   .timeline__track { grid-template-columns: 1fr; gap: 2rem; }
   .timeline__line, .timeline__fill { left: 28px; right: auto; top: 0; bottom: 0; width: 1px; height: auto; transform-origin: top; }
   .tstep { grid-template-columns: 56px 1fr; column-gap: 1.2rem; }
@@ -468,9 +504,6 @@
 
 @media (max-width: 560px) {
   .svc-row__includes { grid-template-columns: 1fr; }
-  .bento { grid-template-columns: 1fr; }
-  .bento__cell--n, .bento__cell { grid-column: 1 / -1 !important; }
-  .bento__cell--4 { flex-direction: column; align-items: flex-start; }
 }
 .pgrid.is-filtered:not(.is-list) .pcard { grid-column: span 6 !important; margin-top: 0 !important; }
 @media (max-width: 899px) { .pgrid.is-filtered:not(.is-list) .pcard { grid-column: 1 / -1 !important; } }
@@ -662,7 +695,6 @@
   .atwork__frame { height: 70vw; clip-path: none; }
   .ask__chips, .ask__answers { grid-column: 1 / -1; }
 }
-.bento__ph .media { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
 
 /* ---------- Case study: story, history, style ---------- */
 .cs-story { display: grid; grid-template-columns: 4fr 1fr 7fr; padding-bottom: var(--section); }

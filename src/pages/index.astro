@@ -296,23 +296,22 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
   </section>
 
-  <!-- Materials: bento with spotlight borders -->
-  <section class="bento-sec wrap">
+  <!-- Materials: scattered photos and notes, loosely overlapping -->
+  <section class="strew-sec wrap">
     <p class="eyebrow" data-reveal>Materials</p>
     <h2 class="h2" data-split>Made in Maine, <PillImage photo="material-granite" tone="granite" /> <em>mostly.</em></h2>
-    <div class="bento">
-      {materials.map((m, i) => (
-        <article class:list={['bento__cell spot', `bento__cell--${i}`, (i === 0 || i === 3 || i === 4) && `tone-${m.tone} bento__cell--img`]} data-reveal data-tilt={i === 0 ? '' : undefined}>
-          {(i === 0 || i === 3 || i === 4) && (
-            <div class="bento__ph" aria-hidden="true"><Media tone={m.tone} label={`Material: ${m.title.toLowerCase()}`} ratio="auto" reveal={false} parallax={false} showLabel={false} /></div>
-          )}
-          <div class="bento__text">
-            <h3 class="h3">{m.title}</h3>
-            <p>{m.body}</p>
-          </div>
-          {i === 2 && <span class="bento__swatches" aria-hidden="true"><i style="--c:#d9d4c7"></i><i style="--c:#8a8f6e"></i><i style="--c:#3c5866"></i><i style="--c:#b5532c"></i></span>}
-        </article>
-      ))}
+    <div class="strew">
+      <div class="sc sc--photo sc--p0"><Media tone="granite" label="Material: granite" photo="material-granite" ratio="4/5" parallax={false} showLabel={false} /></div>
+      <article class="sc sc--note sc--n0 spot" data-reveal><h3 class="h3">{materials[0].title}</h3><p>{materials[0].body}</p></article>
+      <article class="sc sc--note sc--n1 spot" data-reveal><span class="sc__plank" aria-hidden="true"></span><h3 class="h3">{materials[1].title}</h3><p>{materials[1].body}</p></article>
+      <article class="sc sc--note sc--n2 spot" data-reveal>
+        <span class="sc__chips" aria-hidden="true"><i style="--c:#d9d4c7"></i><i style="--c:#8a8f6e"></i><i style="--c:#3c5866"></i><i style="--c:#b5532c"></i></span>
+        <h3 class="h3">{materials[2].title}</h3><p>{materials[2].body}</p>
+      </article>
+      <div class="sc sc--photo sc--p3"><Media tone="ember" label="Material: clay" photo="material-clay" ratio="1/1" parallax={false} showLabel={false} /></div>
+      <article class="sc sc--note sc--n3 spot" data-reveal><h3 class="h3">{materials[3].title}</h3><p>{materials[3].body}</p></article>
+      <div class="sc sc--photo sc--p4"><Media tone="spruce" label="Material: iron and brass" photo="material-iron-and-brass" ratio="16/9" parallax={false} showLabel={false} /></div>
+      <article class="sc sc--note sc--n4 spot" data-reveal><h3 class="h3">{materials[4].title}</h3><p>{materials[4].body}</p></article>
     </div>
   </section>
 
