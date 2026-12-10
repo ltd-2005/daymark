@@ -484,29 +484,51 @@ function heroScroll() {
   });
 }
 
-/* Hero hanging bulb: three.js is fetched as soon as the page has loaded (so it is ready when the loader
-   is gone), but the scene starts only once the page is visible. The bulb drops right away and lights up
-   1 s after that moment. Reduced motion, Save-Data, 2G and WebGL failures keep the still picture of the
-   bulb above "Rooms" (no dark, no sound). */
-let sceneModule: Promise<typeof import('./hero-scene')> | null = null;
-const loadScene = () => (sceneModule ??= import('./hero-scene'));
-if (!reduced && $('[data-hero-gl]')) {
-  const c = (navigator as any).connection || {};
-  if (!c.saveData && !/2g/.test(c.effectiveType || '')) {
-    if (document.readyState === 'complete') loadScene(); else addEventListener('load', () => loadScene(), { once: true });
-  }
-}
-function heroLamp() {
+/* Hero light-up: the hero starts dark; 1 s after the page is visible (loader gone) a flicker of warm light
+   appears just above "Rooms" and spreads out until the whole hero is at full brightness. It is a plain CSS
+   veil (a radial gradient), no WebGL. Reduced motion gets no dark start at all. */
+function heroLight() {
   const hero = $('[data-hero]');
-  const canvas = $<HTMLCanvasElement>('[data-hero-gl]');
-  if (!hero || !canvas || reduced) return;
-  const c = (navigator as any).connection || {};
-  if (c.saveData || /2g/.test(c.effectiveType || '')) { hero.classList.add('hero--nogl'); return; }
-  const go = () => {
-    const readyAt = performance.now();
-    loadScene().then((m) => m.startHeroScene(hero, canvas, readyAt)).catch(() => hero.classList.add('hero--nogl'));
-  };
-  if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  const veil = $('[data-hero-veil]');
+  if (!hero || !veil) return;
+  if (reduced) { veil.remove(); return; }
+  const title = $('[data-hero-title]', hero);
+  const phone = matchMedia('(max-width: 899px)').matches;
+  // Where the light starts: above the "m" of "Rooms" (end of the "s" on phones)
+  let vx = innerWidth * 0.2, vy = innerHeight * 0.3, fs = 120;
+  if (title) {
+    fs = parseFloat(getComputedStyle(title).fontSize) || 120;
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const i = (n.textContent || '').indexOf('Rooms');
+      if (i < 0) continue;
+      const k = i + (phone ? 4 : 3);
+      const range = document.createRange(); range.setStart(n, k); range.setEnd(n, k + 1);
+      const rc = range.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+      if (rc.width) { vx = (phone ? rc.right - fs * 0.05 : rc.left + rc.width / 2) - hr.left; vy = rc.top - hr.top - fs * 0.7; }
+      break;
+    }
+  }
+  const hr = hero.getBoundingClientRect();
+  const reach = Math.hypot(Math.max(vx, hr.width - vx), Math.max(vy, hr.height - vy)) * 1.3;
+  veil.style.setProperty('--vx', `${vx}px`);
+  veil.style.setProperty('--vy', `${vy}px`);
+  const o = { r: 0, w: 0 };
+  const apply = () => { veil.style.setProperty('--vr', `${o.r}px`); veil.style.setProperty('--vw', String(o.w)); };
+  apply();
+  veil.classList.add('is-on'); // fades the dark in over 0.4 s
+  const tl = gsap.timeline({ delay: 1, onUpdate: apply, onComplete: () => veil.remove() });
+  // Ignition: a few stutters of warm light, then the spread
+  const u = fs * 0.5;
+  tl.to(o, { w: 0.75, r: u * 0.9, duration: 0.05 })
+    .to(o, { w: 0.08, r: u * 0.3, duration: 0.06 })
+    .to(o, { w: 0.95, r: u * 1.1, duration: 0.08 })
+    .to(o, { w: 0.3, r: u * 0.5, duration: 0.07 })
+    .to(o, { w: 0.6, r: u * 0.8, duration: 0.07 })
+    .to(o, { w: 0.2, r: u * 0.4, duration: 0.07 })
+    .to(o, { w: 1, r: u * 1.3, duration: 0.1 })
+    .to(o, { r: reach, duration: 2.4, ease: 'power3.out' }, 0.3)
+    .to(veil, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 2.1);
 }
 
 /* Manifesto: words fill in with scroll */
@@ -1418,7 +1440,7 @@ async function boot() {
   await runLoader();
   await runCurtain();
   heroIntro();
-  heroLamp();
+  heroLight();
   pageIntro();
   introPills();
   ScrollTrigger.refresh();

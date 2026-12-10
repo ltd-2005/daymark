@@ -32,25 +32,28 @@
   display: flex; flex-direction: column; justify-content: center; gap: 1.8rem;
   padding-top: calc(var(--nav-h) + 2rem); padding-bottom: 4rem;
 }
-.hero__title { max-width: 9.5ch; position: relative; }
+.hero__title { max-width: 9.5ch; }
 .hero__title em { color: var(--accent); }
 .hero__lede { max-width: 34ch; }
 .hero__ctas { display: flex; align-items: center; gap: 1.8rem; flex-wrap: wrap; }
 .hero__aside { position: absolute; z-index: 2; left: 46vw; bottom: 9vh; width: clamp(120px, 11vw, 180px); }
 .hero__aside .media { box-shadow: var(--shadow); }
 
-/* Falling bulb + dark veil (three.js, loaded once the page is visible). The canvas is the veil and the
-   bulbs; everything underneath is ordinary HTML, so nothing depends on WebGL to be readable. */
-.hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.7s var(--ease-out); }
-.hero__gl.is-on { opacity: 1; }
-/* Still picture of the bulb on "Rooms": only for prefers-reduced-motion, or when WebGL cannot start */
-.hero__still { display: none; position: absolute; z-index: 3; left: 1.91em; top: -1.9em; width: 1.1em; color: var(--text); pointer-events: none; }
-.hero__still svg { display: block; width: 100%; height: auto; overflow: visible; }
-/* the thread the bulb hangs from, running up out of view */
-.hero__still::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 120vh; background: color-mix(in oklab, currentColor 70%, transparent); }
-@media (max-width: 899px) { .hero__still { left: 2.85em; } }
-.hero--nogl .hero__still { display: block; }
-@media (prefers-reduced-motion: reduce) { .hero__still { display: block; } .hero__gl { display: none; } }
+/* Light-up veil: the hero starts dark, then warm light spreads out from just above "Rooms" until the veil is gone.
+   --vx/--vy origin, --vr radius, --vw warm glow strength (all set from JS). Plain CSS, no WebGL. */
+.hero__veil {
+  --vx: 20%; --vy: 30%; --vr: 0px; --vw: 0; --dusk: 16 26 23;
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.4s var(--ease-out);
+  background:
+    radial-gradient(circle calc(var(--vr) * 0.8 + 1px) at var(--vx) var(--vy), rgb(255 184 102 / calc(var(--vw) * 0.17)), transparent 100%),
+    radial-gradient(circle calc(var(--vr) + 1px) at var(--vx) var(--vy), transparent 0%, rgb(var(--dusk) / 0.06) 30%, rgb(var(--dusk) / 0.45) 62%, rgb(var(--dusk) / 0.93) 100%);
+  /* the nav stays lit */
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--nav-h) - 10px), #000 calc(var(--nav-h) + 50px));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--nav-h) - 10px), #000 calc(var(--nav-h) + 50px));
+}
+.hero__veil.is-on { opacity: 1; }
+:root[data-theme='dark'] .hero__veil { --dusk: 4 6 5; }
+@media (prefers-reduced-motion: reduce) { .hero__veil { display: none; } }
 
 /* ---------- Manifesto ---------- */
 .manifesto { position: relative; padding-block: var(--section); text-align: center; display: grid; justify-items: center; gap: 2.4rem; }
