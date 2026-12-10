@@ -484,7 +484,9 @@ function heroScroll() {
   });
 }
 
-/* Hero bulbs and cursor lamp: three.js is fetched only after the page has loaded and gone idle */
+/* Hero falling bulb: three.js is fetched only once the page is visible (loader done) and has finished
+   loading. The bulb drops exactly 2 s after that moment. Reduced motion, Save-Data, 2G and WebGL
+   failures keep the still picture of the bulb on "Rooms" (and no sound, no dark). */
 function heroLamp() {
   const hero = $('[data-hero]');
   const canvas = $<HTMLCanvasElement>('[data-hero-gl]');
@@ -492,9 +494,8 @@ function heroLamp() {
   const c = (navigator as any).connection || {};
   if (c.saveData || /2g/.test(c.effectiveType || '')) { hero.classList.add('hero--nogl'); return; }
   const go = () => {
-    const idle = (window as any).requestIdleCallback as undefined | ((f: () => void, o?: object) => void);
-    const run = () => import('./hero-scene').then((m) => m.startHeroScene(hero, canvas)).catch(() => hero.classList.add('hero--nogl'));
-    if (idle) idle(run, { timeout: 2500 }); else setTimeout(run, 600);
+    const readyAt = performance.now();
+    import('./hero-scene').then((m) => m.startHeroScene(hero, canvas, readyAt)).catch(() => hero.classList.add('hero--nogl'));
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
