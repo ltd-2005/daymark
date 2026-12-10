@@ -1,5 +1,7 @@
 ---
 import PillImage from '../../components/PillImage.astro';
+import Marquee from '../../components/Marquee.astro';
+import { marquees } from '../../data/marquees';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Icon from '../../components/Icon.astro';
@@ -46,4 +48,5 @@ const count = (c: string) => projects.filter((p) => p.category === c).length;
     </ul>
     <p class="empty" data-empty hidden>No projects in this category yet. <button class="link" type="button" data-filter="all">Show all projects</button></p>
   </section>
+  <Marquee items={marquees.work} label="Recent projects" speed={65} dir={-1} />
 </Base>

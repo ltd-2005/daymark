@@ -1,0 +1,32 @@
+/* Marquee bands. Motion is a transform on .mq__track; hover only changes --k on letters. */
+.mq {
+  --mq-size: clamp(2.6rem, 7.2vw, 6.6rem);
+  --w-lo: 300; --w-hi: 640; --w-max: 800;
+  position: relative; overflow: hidden; padding-block: clamp(1.4rem, 3vw, 2.6rem);
+  border-block: 1px solid var(--line); font-size: var(--mq-size); font-stretch: 118%; line-height: 1;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.mq__track { position: relative; display: flex; width: max-content; will-change: transform; backface-visibility: hidden; }
+.mq__group { display: flex; flex: none; align-items: center; }
+.mq__t, .mq__p { flex: none; display: inline-flex; align-items: center; margin-right: 0.55em; }
+.mq__t { gap: 0.22em; white-space: nowrap; --w0: var(--w-lo); --c0: var(--text); }
+.mq__t--bold { --w0: var(--w-hi); --c0: var(--muted); }
+.mq__w { display: inline-flex; }
+/* Ghost text at the heaviest weight sets each letter's width, so the band never reflows. */
+.mq__c { display: inline-grid; justify-items: center; letter-spacing: -0.06em; --k: 0; }
+.mq__c > span, .mq__c::after { grid-area: 1 / 1; }
+.mq__c::after { content: attr(data-c); font-weight: var(--w-max); visibility: hidden; height: 0; overflow: hidden; }
+.mq__c > span {
+  font-weight: calc(var(--w0) + (var(--w-max) - var(--w0)) * var(--k));
+  color: color-mix(in oklab, var(--accent) calc(var(--k) * 100%), var(--c0));
+}
+.mq .pimg { font-size: 1em; margin: 0; vertical-align: baseline; }
+@media (max-width: 640px) { .mq { --mq-size: clamp(2.2rem, 11vw, 3.4rem); } }
+
+/* Reduced motion: no scrolling. One static, wrapped copy of the band. */
+@media (prefers-reduced-motion: reduce) {
+  .mq__track { width: auto; flex-wrap: wrap; transform: none !important; will-change: auto; }
+  .mq__group { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; row-gap: 0.3em; padding-inline: var(--gutter); }
+  .mq__t { flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; white-space: normal; }
+  .mq__group + .mq__group { display: none; }
+}

@@ -1,5 +1,7 @@
 ---
 import PillImage from '../components/PillImage.astro';
+import Marquee from '../components/Marquee.astro';
+import { marquees } from '../data/marquees';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
@@ -43,6 +45,8 @@ import { cta } from '../data/site';
       <p>Dogs, kids, salt air and wet boots are part of the brief. We choose materials that get better with wear.</p>
     </article>
   </section>
+
+  <Marquee items={marquees.studio} label="How the studio works" speed={70} dir={-1} />
 
   <section class="team wrap">
     <div class="team__photo">

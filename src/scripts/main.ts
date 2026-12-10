@@ -371,14 +371,14 @@ function pillsIn(pills: Element[], delay = 0) {
 
 function pills() {
   if (reduced) return;
-  $$('.pimg').forEach((p) => gsap.set(p, { clipPath: PILL_HIDDEN }));
+  $$('.pimg:not(.pimg--mq)').forEach((p) => gsap.set(p, { clipPath: PILL_HIDDEN }));
   // Pills in a split heading follow that heading's own reveal; the rest wait for scroll
   $$('[data-split]').forEach((h) => {
     const mine = $$('.pimg', h);
     if (!mine.length || h.closest('[data-hero]')) return;
     ScrollTrigger.create({ trigger: h, start: 'top 88%', once: true, onEnter: () => pillsIn(mine, 0.3) });
   });
-  $$('.pimg').filter((p) => !p.closest('[data-split], [data-intro-split]')).forEach((p) => {
+  $$('.pimg:not(.pimg--mq)').filter((p) => !p.closest('[data-split], [data-intro-split]')).forEach((p) => {
     ScrollTrigger.create({ trigger: p, start: 'top 92%', once: true, onEnter: () => pillsIn([p], 0.1) });
   });
 }
@@ -732,22 +732,6 @@ function askChips() {
       const k = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
       if (k) { e.preventDefault(); select((i + k + chips.length) % chips.length, true); }
     });
-  });
-}
-
-/* Marquee: speed and direction follow scroll velocity */
-function marquee() {
-  const track = $('[data-marquee-track]');
-  if (!track || reduced) return;
-  const loop = gsap.to(track, { xPercent: -50, ease: 'none', duration: 40, repeat: -1 });
-  let dir = 1;
-  ScrollTrigger.create({
-    trigger: track, start: 'top bottom', end: 'bottom top',
-    onUpdate: (self) => {
-      dir = self.direction;
-      const boost = 1 + Math.min(Math.abs(self.getVelocity()) / 400, 5);
-      gsap.to(loop, { timeScale: boost * dir, duration: 0.2, overwrite: true, onComplete: () => { gsap.to(loop, { timeScale: dir, duration: 1.2 }); } });
-    },
   });
 }
 
@@ -1425,7 +1409,6 @@ async function boot() {
   years();
   processSteps();
   atWork();
-  marquee();
   caseStudy();
   extras();
   extraReveals();

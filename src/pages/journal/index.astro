@@ -1,4 +1,6 @@
 ---
+import Marquee from '../../components/Marquee.astro';
+import { marquees } from '../../data/marquees';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import { posts } from '../../data/content';
@@ -35,4 +37,5 @@ const [first, ...rest] = posts;
       ))}
     </div>
   </section>
+  <Marquee items={marquees.journal} label="About the journal" speed={65} />
 </Base>
