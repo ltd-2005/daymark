@@ -1,9 +1,9 @@
 /**
- * Home hero: a small three.js scene of four pendant bulbs plus a cursor lamp.
+ * Home hero: a small three.js scene of four pendant bulbs plus a slow reveal of light from the bulbs.
  *
- * - The hero starts dim. One fullscreen shader draws the darkness, with a soft pool of light cut
- *   out for the cursor lamp and one for each lit bulb, so the headline and the room photo (plain
- *   HTML underneath) are revealed wherever the light points.
+ * - The hero starts fully dark for 2 s. One fullscreen shader draws the darkness, then a soft pool of
+ *   light grows outward from each bulb and reveals the headline and the room photo (plain HTML
+ *   underneath).
  * - Each bulb is a pendulum. The cursor pushes it away and it settles back with a soft swing.
  * - Scrolling lights the bulbs one by one, warms the color and finally lifts the darkness.
  * - Cheap by design: four bulbs, no real-time shadows, no lights besides one directional,
@@ -219,7 +219,7 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
     build();
   };
 
-  /* ---------- Input: pointer, touch, tilt, keyboard focus, idle drift ---------- */
+  /* ---------- Input: pointer, touch, tilt, tilt ---------- */
   let px = 0.3, py = 0.5, pvx = 0, pvy = 0, lastX = -1, lastY = -1, lastInput = -1e9, hasPointer = false;
   const toLocal = (cx: number, cy: number) => { const r = canvas.getBoundingClientRect(); return [cx - r.left, cy - r.top] as const; };
   const point = (cx: number, cy: number) => {
@@ -236,22 +236,14 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
     const d = e.gamma - lastGamma; lastGamma = e.gamma;
     tilt = clamp(tilt + d * 0.012, -1.2, 1.2);
   };
-  const onFocus = (e: FocusEvent) => {
-    const el = e.target as HTMLElement | null;
-    if (!el || !hero.contains(el)) return;
-    const r = el.getBoundingClientRect();
-    const [x, y] = toLocal(r.left + r.width / 2, r.top + r.height / 2);
-    px = x; py = y; lastX = -1; hasPointer = true; lastInput = performance.now();
-  };
   addEventListener('pointermove', onMove, { passive: true });
   addEventListener('touchmove', onTouch, { passive: true });
   addEventListener('touchstart', onTouch, { passive: true });
   document.addEventListener('pointerleave', onLeave);
   addEventListener('deviceorientation', onTilt, { passive: true });
-  hero.addEventListener('focusin', onFocus);
 
   /* ---------- Loop ---------- */
-  let lampX = W * 0.28, lampY = H * 0.5, ps = 0, last = performance.now(), running = false, raf = 0, visible = true;
+  let ps = 0, last = performance.now(), running = false, raf = 0, visible = true;
   const start = performance.now();
 
   const frame = (now: number) => {
@@ -267,19 +259,18 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
     const target = clamp(scrollY / span);
     ps += (target - ps) * Math.min(1, dt * 5);
 
-    // Lamp target: the pointer, or a slow drift across the headline and room when nobody is steering
+    // Only a moving pointer (or finger) pushes the bulbs; nothing follows the cursor with light
     const idle = now - lastInput > 2600;
-    const driftX = W * (phone ? 0.5 + 0.3 * Math.sin(t * 0.5) : 0.34 + 0.26 * Math.sin(t * 0.33)) + tilt * W * 0.2;
-    const driftY = H * (0.46 + 0.2 * Math.sin(t * 0.47 + 1));
-    const tx = idle ? driftX : px, ty = idle ? driftY : py;
-    const ease = 1 - Math.pow(idle ? 0.12 : 0.0009, dt);
-    lampX += (tx - lampX) * ease; lampY += (ty - lampY) * ease;
     tilt *= 0.97;
+
+    // Intro clock: 2 s of full dark (after the canvas has faded in), then light expands out of the bulbs
+    const age = t - 1.2 - 2.0;
+    const grow = 1 - Math.pow(1 - clamp(age / 4.5), 3);
 
     // Pendulums: gravity, damping, a push away from the cursor, a little ambient breeze
     const reachBase = (phone ? 120 : 170);
-    const mx = idle ? driftX : px, my = idle ? driftY : py;
-    const ux = hasPointer && !idle ? 1 : 0.4;
+    const mx = px, my = py;
+    const ux = hasPointer && !idle ? 1 : 0;
     const fast = Math.min(40, Math.abs(pvx) + Math.abs(pvy));
     bulbs.forEach((b, i) => {
       const steps = 2, h = dt / steps;
@@ -291,16 +282,15 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
         const reach = reachBase + b.r * 2.4;
         const f = dist < reach ? Math.pow(1 - dist / reach, 2) : 0;
         let acc = -b.k * Math.sin(b.th) - 0.55 * b.w;
-        acc += (dx / dist) * f * (7 + fast * 0.25) * ux * (idle ? 0.0 : 1);
+        acc += (dx / dist) * f * (7 + fast * 0.25) * ux;
         acc += tilt * 3.5 * Math.cos(t + i);
         acc += Math.sin(t * 0.7 + b.phase) * 0.18 * Math.cos(t * 0.31 + i);
         b.w += acc * h;
         b.th = clamp(b.th + b.w * h, -0.75, 0.75);
       }
       b.group.rotation.z = b.th;
-      // Light: scroll lights bulbs in order; the lamp coaxes a bulb up when it passes close
-      const near = clamp(1 - Math.hypot(b.cx - lampX, b.cy - lampY) / (b.r * 7));
-      const want = Math.max(0.1 + 0.9 * smooth(b.cfg.at, b.cfg.at + 0.14, ps), near * 0.55);
+      // Light: dark for the first 2 s, then every bulb comes up to a dim glow; scroll then lights them in order
+      const want = Math.max((0.04 + 0.06 * grow) + 0.9 * smooth(b.cfg.at, b.cfg.at + 0.14, ps), grow * 0.45);
       b.lit += (want - b.lit) * Math.min(1, dt * 4);
     });
     pvx *= 0.8; pvy *= 0.8;
@@ -308,10 +298,12 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
     // Feed the veil
     const th = THEMES[glowKey];
     const L = darkMat.uniforms.uL.value as Vector4[];
-    const lampR = clamp(Math.min(W, H) * (phone ? 0.5 : 0.36), 150, 420) * (1 + 0.55 * ps);
-    L[0].set(lampX, lampY, lampR, 1);
-    bulbs.forEach((b, i) => { L[i + 1].set(b.cx, b.cy + b.r * 0.2, (phone ? 190 : 270) * (0.5 + 0.7 * b.lit) * (0.8 + 0.5 * ps), b.lit * 0.95); });
-    darkMat.uniforms.uDark.value = th.dark * (1 - smooth(0.72, 0.98, ps));
+    L[0].set(0, 0, 1, 0); // slot 0 unused (the cursor lamp was removed)
+    // Each pool grows outward from its bulb: wide enough at the end to reach the headline
+    const reach = phone ? Math.max(W * 0.85, 300) : Math.max(W * 0.5, 460);
+    bulbs.forEach((b, i) => { L[i + 1].set(b.cx, b.cy + b.r * 0.2, reach * (0.55 + 0.45 * b.lit) * grow * (0.85 + 0.3 * ps), b.lit * 0.95 * clamp(grow * 3)); });
+    // Fully dark at first; as the light spreads the whole room brightens, leaving only a soft dusk at the edges
+    darkMat.uniforms.uDark.value = th.dark * (1 - 0.7 * grow) * (1 - smooth(0.72, 0.98, ps));
     darkMat.uniforms.uGlow.value = th.glow * (0.7 + 0.7 * ps);
 
     // Bulb materials: warmer and brighter as the scene lights up
@@ -338,7 +330,6 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement) {
   new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(resize, 120); }).observe(hero);
 
   resize();
-  lampX = W * 0.28; lampY = H * 0.5;
   kick();
   // Fade the scene in once the first frame is drawn
   requestAnimationFrame(() => requestAnimationFrame(() => canvas.classList.add('is-on')));

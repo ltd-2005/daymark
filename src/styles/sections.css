@@ -713,7 +713,9 @@
 
 /* Hero: the letters of "light" move away from the cursor */
 .scatter { display: inline-block; white-space: nowrap; }
-.scatter__ch { display: inline-block; will-change: transform; transform-origin: 50% 70%; }
+.scatter__ch { display: inline-block; transition: color 0.5s var(--ease-out), text-shadow 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 45ms); }
+/* Hover: the letters light up one after another, left to right */
+.scatter.is-lit .scatter__ch { color: color-mix(in oklab, var(--accent) 62%, #fff4d8); text-shadow: 0 0 0.32em color-mix(in oklab, var(--accent) 60%, transparent), 0 0 0.9em color-mix(in oklab, var(--accent) 30%, transparent); }
 
 /* ---------- Case study: the long version ---------- */
 .cs-hero__sub { color: rgb(241 243 238 / 0.86); font-size: clamp(1rem, 1.3vw, 1.2rem); max-width: 40ch; }
