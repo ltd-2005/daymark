@@ -8,17 +8,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Tone } from '../data/projects';
 import { url } from '../lib/url';
-interface Props { photo: string; tone?: Tone }
-const { photo, tone = 'fog' } = Astro.props;
+interface Props { photo: string; tone?: Tone; eager?: boolean; class?: string }
+const { photo, tone = 'fog', eager = false, class: extra } = Astro.props;
 const dir = path.join(process.cwd(), 'public', 'photos');
 const has = fs.existsSync(path.join(dir, `${photo}-pill.webp`));
 const hasAvif = has && fs.existsSync(path.join(dir, `${photo}-pill.avif`));
 ---
-<span class:list={['pimg', `tone-${tone}`]} aria-hidden="true" data-pill={photo}>
+<span class:list={['pimg', `tone-${tone}`, extra]} aria-hidden="true" data-pill={photo}>
   {has ? (
     <picture>
       {hasAvif && <source type="image/avif" srcset={url(`/photos/${photo}-pill.avif`)} />}
-      <img src={url(`/photos/${photo}-pill.webp`)} alt="" width="600" height="400" loading="lazy" decoding="async" />
+      <img src={url(`/photos/${photo}-pill.webp`)} alt="" width="600" height="400" loading={eager ? 'eager' : 'lazy'} decoding="async" />
     </picture>
   ) : (
     <span class="ph"><span class="ph__floor"></span><span class="ph__patch ph__patch--a"></span><span class="ph__patch ph__patch--b"></span></span>

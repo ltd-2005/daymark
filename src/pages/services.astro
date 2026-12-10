@@ -1,5 +1,7 @@
 ---
 import PillImage from '../components/PillImage.astro';
+import Marquee from '../components/Marquee.astro';
+import { marquees } from '../data/marquees';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Icon from '../components/Icon.astro';
@@ -30,6 +32,8 @@ import { cta } from '../data/site';
       </article>
     ))}
   </section>
+
+  <Marquee items={marquees.services} label="What the work covers" speed={70} />
 
   <section class="timeline wrap" data-timeline>
     <h2 class="h2" data-split>How a project <em>runs</em></h2>

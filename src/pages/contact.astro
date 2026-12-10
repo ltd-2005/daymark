@@ -1,4 +1,6 @@
 ---
+import Marquee from '../components/Marquee.astro';
+import { marquees } from '../data/marquees';
 import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Icon from '../components/Icon.astro';
@@ -95,4 +97,5 @@ const trade = ['Architect', 'Builder', 'Developer', 'Inn or hotel', 'Restaurant 
       <p class="form-success" aria-live="polite" hidden><Icon name="check" size={22} /> Thanks, your enquiry is in. We will reply within two working days.</p>
     </form>
   </section>
+  <Marquee items={marquees.contact} label="Getting in touch" speed={65} dir={-1} />
 </Base>

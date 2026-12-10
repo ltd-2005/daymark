@@ -4,8 +4,10 @@ import Base from '../layouts/Base.astro';
 import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
+import Marquee from '../components/Marquee.astro';
+import { marquees } from '../data/marquees';
 import { featured, projects, timeline, showcase } from '../data/projects';
-import { services, process, materials, towns, testimonials, posts, faqs } from '../data/content';
+import { services, process, materials, testimonials, posts, faqs } from '../data/content';
 import { cta, site } from '../data/site';
 import { url } from '../lib/url';
 
@@ -72,6 +74,8 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     <div class="manifesto__float manifesto__float--l" data-float="-0.18"><Media tone="fog" label="Low winter light across a pine floor" ratio="4/5" /></div>
     <div class="manifesto__float manifesto__float--r" data-float="0.12"><Media tone="ember" label="Lamp-lit reading corner at dusk" ratio="3/4" /></div>
   </section>
+
+  <Marquee items={marquees.homeIntro} label="What we care about" speed={80} />
 
   <!-- Selected work: vertical scroll pans the gallery sideways -->
   <section class="work-pan" data-pan>
@@ -323,17 +327,8 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
   </section>
 
-  <!-- Towns marquee (the page's only marquee) -->
-  <section class="marquee" aria-label="Towns we have worked in" data-marquee>
-    <div class="marquee__track" data-marquee-track>
-      {[0, 1].map(() => (
-        <div class="marquee__group" aria-hidden="true">
-          {towns.map((t) => (<span class="marquee__item">{t}<Icon name="arrowDownRight" size={28} class="marquee__icon" /></span>))}
-        </div>
-      ))}
-    </div>
-    <p class="visually-hidden">{towns.join(', ')}</p>
-  </section>
+  <!-- Towns marquee -->
+  <Marquee items={marquees.homeTowns} label="Towns we have worked in" speed={60} dir={-1} />
 
   <!-- Testimonials -->
   <section class="quotes wrap" data-quotes>

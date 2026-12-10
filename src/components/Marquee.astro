@@ -1,0 +1,41 @@
+---
+/**
+ * A band of large words and photo pills that scrolls forever.
+ * - Motion is one transform on the track, looped by src/scripts/marquee.ts (pauses offscreen).
+ * - Every letter can lean toward heavier weight and the accent color near the pointer or a touch.
+ * - Each letter reserves its heaviest width, so changing weight never moves its neighbors.
+ * - Under reduced motion the band is a static wrapped block (see marquee.css).
+ */
+import '../styles/marquee.css';
+import PillImage from './PillImage.astro';
+import type { MqItem } from '../data/marquees';
+
+interface Props { items: MqItem[]; label: string; speed?: number; dir?: 1 | -1 }
+const { items, label, speed = 70, dir = 1 } = Astro.props;
+const text = items.filter((i): i is string => typeof i === 'string').join(', ');
+// Every other phrase is the light weight; the rest are bold and muted.
+let n = 0;
+const rows = items.map((it) => (typeof it === 'string' ? { kind: 'text' as const, words: it.split(' '), tier: n++ % 2 } : { kind: 'pill' as const, ...it }));
+const groups = [0, 1];
+---
+<section class="mq" aria-label={label} data-mq data-speed={speed} data-dir={dir}>
+  <div class="mq__track" data-mq-track>
+    {groups.map((g) => (
+      <div class="mq__group" aria-hidden="true" data-mq-group={g === 0 ? 'first' : undefined}>
+        {rows.map((r) => r.kind === 'text' ? (
+          <span class:list={['mq__t', r.tier ? 'mq__t--bold' : 'mq__t--light']}>
+            {r.words.map((w) => (
+              <span class="mq__w">{[...w].map((c) => (<span class="mq__c" data-c={c}><span>{c}</span></span>))}</span>
+            ))}
+          </span>
+        ) : (
+          <span class="mq__p"><PillImage photo={r.pill} tone={r.tone} class="pimg--mq" eager={g === 0} /></span>
+        ))}
+      </div>
+    ))}
+  </div>
+  <p class="visually-hidden">{text}</p>
+</section>
+<script>
+  import '../scripts/marquee.ts';
+</script>
