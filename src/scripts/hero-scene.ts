@@ -1,63 +1,55 @@
 /**
- * Home hero: one glass bulb falls into a dark hero and lights it up.
+ * Home hero: one glass bulb on a thread drops into a dark hero and lights it up.
  *
- * Timeline (seconds from the drop, which is exactly 2 s after the page has finished loading):
- *   0.00  the bulb falls in from above the view and lands on top of the "m" of "Rooms"
- *   0.70  first impact, a soft clang. Two smaller bounces follow (0.96 s, 1.10 s), then a tiny tap
- *   1.2   it rocks upright and settles
- *   2.0   the filament ignites (a few stutters), and light spreads out from the bulb
- *   ~4.5  the veil is gone: the hero is at full brightness
+ * Timeline (seconds from the moment the page finished loading and the loader has gone):
+ *   0.15  the bulb drops in from above the view on its thread
+ *   0.77  the thread goes taut, the bulb bobs on it and starts to swing
+ *   1.00  the filament ignites (a few stutters) and light spreads out from the bulb
+ *   ~3.5  the veil is gone: the hero is at full brightness; the swing dies down by about 6 s
+ * It hangs just above the word "Rooms" (the "m" on desktop, the end of the "s" on phones).
  * Hovering the bulb makes the tungsten filament burn brighter with a flicker.
  *
- * The motion is baked, not simulated: bake() writes the whole drop (height, tilt, squash) into
- * small lookup tables once, and every frame only reads them by elapsed time. It therefore looks
- * identical every time and costs almost nothing. Rendering is one fullscreen veil shader plus a
- * handful of meshes, with the pixel ratio capped and the loop paused when the hero is off screen.
+ * The motion is baked, not simulated: the drop, the bob and the swing are written into small
+ * lookup tables once, and every frame only reads them by elapsed time. It therefore looks identical
+ * every time and costs almost nothing. Rendering is one fullscreen veil shader plus a few meshes,
+ * with the pixel ratio capped and the loop paused when the hero is off screen.
  *
  * Loaded with a dynamic import by heroLamp() in main.ts, never before the page is visible.
  */
 import {
   AdditiveBlending, AmbientLight, CanvasTexture, CatmullRomCurve3, Color, CustomBlending, CylinderGeometry,
-  DirectionalLight, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, NormalBlending, OneFactor,
-  OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, Sprite,
-  SpriteMaterial, TubeGeometry, Vector3, Vector4, WebGLRenderer,
+  DirectionalLight, DoubleSide, Group, LatheGeometry, Mesh, MeshBasicMaterial, MeshPhongMaterial, NormalBlending,
+  OneFactor, OneMinusSrcAlphaFactor, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Sprite,
+  SpriteMaterial, SplineCurve, TorusGeometry, TubeGeometry, Vector2, Vector3, Vector4, WebGLRenderer,
 } from 'three';
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/* ---------- Baked timeline ---------- */
-const DROP_DELAY = 2000; // ms after the page finished loading
+/* ---------- Baked timeline (seconds after the drop) ---------- */
+const DROP_AFTER = 150; // ms after the page finished loading
 const FPS = 120;
-const IMPACT = [0.7, 0.96, 1.1, 1.18]; // seconds: first landing and the bounces after it
-const PEAK = [0.9, 0.28, 0.08]; // bounce heights, in bulb radii
-const SQUASH = [0.12, 0.06, 0.025, 0.01];
-const SETTLE = 1.75; // upright and still
-const IGNITE = 2.0; // the filament starts to catch
+const TAUT = 0.62; // the thread goes taut
+const IGNITE = 0.85; // = 1.0 s after load
 const SPREAD = 2.4; // seconds for the light to reach the far corner
-const BAKE_END = 2.4;
+const BAKE_END = 7;
 /* Filament ignition: [seconds after IGNITE, brightness] */
 const IGN: [number, number][] = [[0, 0], [0.05, 0.75], [0.11, 0.08], [0.19, 0.95], [0.26, 0.3], [0.33, 0.6], [0.4, 0.2], [0.5, 1]];
 
 const baked = (() => {
   const n = Math.round(BAKE_END * FPS) + 1;
-  const fall = new Float32Array(n), hop = new Float32Array(n), tilt = new Float32Array(n), squash = new Float32Array(n);
+  const fall = new Float32Array(n), stretch = new Float32Array(n), swing = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const t = i / FPS;
-    if (t < IMPACT[0]) fall[i] = 1 - (t / IMPACT[0]) ** 2;
+    if (t < TAUT) fall[i] = 1 - (t / TAUT) ** 2; // 1 = still above the view, 0 = at the hanging height
     else {
-      let k = 0;
-      while (k < 3 && t >= IMPACT[k + 1]) k++;
-      if (k < 3) { const u = ((t - IMPACT[k]) / (IMPACT[k + 1] - IMPACT[k])) * 2 - 1; hop[i] = PEAK[k] * (1 - u * u); }
+      const tau = t - TAUT;
+      stretch[i] = 0.4 * Math.exp(-4.2 * tau) * Math.sin(14 * tau); // the thread gives a little, in bulb radii
+      swing[i] = Math.exp(-0.62 * tau) * Math.sin((Math.PI * 2 * tau) / 2.5); // unit amplitude
     }
-    const tau = Math.max(0, t - IMPACT[0]);
-    tilt[i] = t < IMPACT[0] ? 0.2 * (t / IMPACT[0]) : 0.2 * Math.exp(-2.6 * tau) * Math.cos(11 * tau);
-    let s = 1;
-    IMPACT.forEach((it, j) => { if (t >= it) s -= SQUASH[j] * Math.exp(-(t - it) / 0.06); });
-    squash[i] = s;
   }
-  return { fall, hop, tilt, squash, n };
+  return { fall, stretch, swing, n };
 })();
 const at = (arr: Float32Array, t: number) => {
   const x = clamp(t * FPS, 0, baked.n - 1), i = Math.floor(x), j = Math.min(baked.n - 1, i + 1);
@@ -73,7 +65,7 @@ const THEMES = {
   light: { dusk: '#101a17', dark: 0.93, warm: '#ffb866', glow: 0.17, rim: '#27322e', halo: NormalBlending },
   dark: { dusk: '#040605', dark: 0.94, warm: '#ff9a50', glow: 0.3, rim: '#d5dcd7', halo: AdditiveBlending },
 };
-const PALE_RIM = '#aeb8b3'; // glass edge while the hero is dark, so the falling bulb can be seen
+const PALE_RIM = '#aeb8b3'; // glass edge and thread while the hero is dark, so the bulb can be seen
 
 const DARK_VERT = 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DARK_FRAG = /* glsl */ `
@@ -92,18 +84,24 @@ const DARK_FRAG = /* glsl */ `
     gl_FragColor = vec4(rgb, a);
   }`;
 
+/* Glass: fresnel edge, two soft window reflections, a thin rim streak, and a warm inner glow when lit */
 const GLASS_VERT = /* glsl */ `
   varying vec3 vN;
   void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const GLASS_FRAG = /* glsl */ `
   varying vec3 vN; uniform float uLit; uniform vec3 uRim; uniform vec3 uWarm; uniform float uFade;
+  float box(vec2 p, vec2 c, vec2 h, float soft){ vec2 q = abs(p - c) - h; return 1.0 - smoothstep(0.0, soft, max(q.x, q.y)); }
   void main(){
     vec3 n = normalize(vN);
-    float fres = pow(1.0 - abs(n.z), 2.2);
-    float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 36.0);
-    vec3 inner = uWarm * uLit * (0.25 + 0.75 * n.z * n.z);
-    vec3 col = uRim * fres * 0.9 + inner + vec3(spec);
-    float a = clamp(fres * 0.6 + 0.07 + uLit * 0.3 * n.z * n.z + spec * 0.8, 0.0, 0.92);
+    if (!gl_FrontFacing) n = -n;
+    float fres = pow(1.0 - abs(n.z), 2.0);
+    vec2 r = -2.0 * n.z * n.xy;
+    float win = box(r, vec2(-0.55, 0.5), vec2(0.13, 0.26), 0.14) * 0.85 + box(r, vec2(0.5, 0.15), vec2(0.07, 0.4), 0.1) * 0.45;
+    float streak = smoothstep(0.78, 0.95, n.x) * (1.0 - smoothstep(0.95, 1.0, n.x)) * 0.5;
+    float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 40.0);
+    vec3 inner = uWarm * uLit * (0.2 + 0.8 * n.z * n.z);
+    vec3 col = uRim * (fres * 0.85 + streak) + inner + vec3(win + spec) * (0.55 + 0.45 * fres) + vec3(0.0, 0.03, 0.02) * fres * 0.5;
+    float a = clamp(fres * 0.55 + 0.06 + uLit * 0.3 * n.z * n.z + (win + spec) * 0.6 + streak * 0.6, 0.0, 0.94);
     gl_FragColor = vec4(col, a * uFade);
   }`;
 
@@ -120,9 +118,9 @@ function glowTexture() {
   return new CanvasTexture(c);
 }
 
-/* A short, soft metallic clang made with Web Audio. Only plays if the browser already allows audio
-   (the visitor has interacted with the site); otherwise it stays silent, and it never throws. */
-function makeClang() {
+/* One soft glassy "tink" when the thread goes taut. Only plays if the browser already allows audio
+   (the visitor has interacted with the site); otherwise silent. It never throws. */
+function makeTink() {
   let ac: AudioContext | null = null;
   try {
     const ua = (navigator as any).userActivation;
@@ -132,24 +130,21 @@ function makeClang() {
     ac = new Ctor();
     ac.resume?.().catch(() => {});
   } catch { return () => {}; }
-  return (strength: number) => {
+  return () => {
     try {
       if (!ac || ac.state !== 'running') return;
       const t = ac.currentTime;
       const out = ac.createGain();
       const soft = ac.createBiquadFilter();
-      soft.type = 'lowpass'; soft.frequency.value = 3800;
+      soft.type = 'lowpass'; soft.frequency.value = 3600;
       out.gain.setValueAtTime(0.0001, t);
-      out.gain.exponentialRampToValueAtTime(0.16 * strength + 0.003, t + 0.004);
-      out.gain.exponentialRampToValueAtTime(0.0001, t + 0.18 + 0.5 * strength);
+      out.gain.exponentialRampToValueAtTime(0.07, t + 0.004);
+      out.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
       out.connect(soft).connect(ac.destination);
-      [[1, 1], [2.76, 0.55], [5.4, 0.3], [8.93, 0.14]].forEach(([m, a]) => {
+      [[1, 1], [2.76, 0.5], [5.4, 0.25]].forEach(([m, a]) => {
         const o = ac!.createOscillator(), g = ac!.createGain();
-        o.type = 'sine';
-        o.frequency.value = 610 * m * (1 + (m % 1) * 0.01);
-        g.gain.value = a;
-        o.connect(g).connect(out);
-        o.start(t); o.stop(t + 0.8);
+        o.type = 'sine'; o.frequency.value = 1180 * m; g.gain.value = a;
+        o.connect(g).connect(out); o.start(t); o.stop(t + 0.7);
       });
     } catch { /* silent */ }
   };
@@ -161,9 +156,9 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
   const scene = new Scene();
   const camera = new OrthographicCamera(0, 1, 0, -1, -500, 500);
   camera.position.z = 100;
-  scene.add(new AmbientLight(0xffffff, 1.5));
-  const sun = new DirectionalLight(0xfff1dc, 2.4);
-  sun.position.set(-0.5, 0.8, 1);
+  scene.add(new AmbientLight(0xffffff, 1.2));
+  const sun = new DirectionalLight(0xfff1dc, 2.6);
+  sun.position.set(-0.6, 0.7, 1);
   scene.add(sun);
 
   const root = document.documentElement;
@@ -182,20 +177,27 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
   scene.add(veil);
 
   const haloTex = glowTexture();
-  const brass = new MeshLambertMaterial({ color: 0x8a6b3f, transparent: true });
-  const brassBase = new Color(0x8a6b3f);
-  const sockGeo = new CylinderGeometry(1, 1, 1, 16);
+  const brassBase = new Color(0x9c7a45);
+  const brass = new MeshPhongMaterial({ color: brassBase, specular: 0xffe7b0, shininess: 70, transparent: true });
+  const insulator = new MeshPhongMaterial({ color: 0x15130f, specular: 0x444444, shininess: 30, transparent: true });
+  const threadMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true });
+  const wireMat = new MeshBasicMaterial({ color: 0x7c817e, transparent: true, depthTest: false });
+  const stemMat = new MeshBasicMaterial({ color: 0xdfe6e2, transparent: true, opacity: 0.3, depthTest: false });
+  const thinPlane = new PlaneGeometry(1, 1);
   let glowKey: 'light' | 'dark' = 'light';
 
-  /* One bulb: origin at its center, standing upright (screw base down) */
-  let bulb: { group: Group; r: number; H: number; glass: ShaderMaterial; fil: MeshBasicMaterial; halo: SpriteMaterial; haloSprite: Sprite } | null = null;
+  /* The rig: a pivot far above the view, the thread, and the bulb hanging from it (screw cap on top) */
+  let rig: {
+    pivot: Group; body: Group; thread: Mesh; r: number; H: number; capH: number;
+    glass: ShaderMaterial; fil: MeshBasicMaterial; core: SpriteMaterial; halo: SpriteMaterial; haloSprite: Sprite; coreSprite: Sprite;
+  } | null = null;
   let W = 1, CH = 1, navH = 76;
 
   const theme = () => {
     glowKey = root.dataset.theme === 'dark' ? 'dark' : 'light';
     const t = THEMES[glowKey];
     dusk.set(t.dusk); warm.set(t.warm); rim.set(t.rim);
-    if (bulb) { bulb.halo.blending = t.halo; bulb.halo.needsUpdate = true; }
+    if (rig) { rig.halo.blending = t.halo; rig.halo.needsUpdate = true; }
   };
 
   const title = hero.querySelector('[data-hero-title]') as HTMLElement | null;
@@ -203,51 +205,87 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
   const fontPx = () => (title ? parseFloat(getComputedStyle(title).fontSize) || 120 : 120);
 
   const build = () => {
-    if (bulb) {
-      scene.remove(bulb.group);
-      bulb.group.traverse((o: any) => { if (o.geometry && o.geometry !== sockGeo) o.geometry.dispose(); });
-      bulb.glass.dispose(); bulb.fil.dispose(); bulb.halo.dispose();
+    if (rig) {
+      scene.remove(rig.pivot);
+      rig.pivot.traverse((o: any) => { if (o.geometry && o.geometry !== thinPlane) o.geometry.dispose(); });
+      rig.glass.dispose(); rig.fil.dispose(); rig.halo.dispose(); rig.core.dispose();
     }
-    const r = fontPx() * 0.38; // the bulb scales with the headline, so it fits "Rooms" at every width
-    const sockH = r * 0.9, glassH = r * 1.16;
-    const H = sockH + glassH * 2;
-    const group = new Group();
-    const y0 = -H / 2;
-    const sock = new Mesh(sockGeo, brass);
-    sock.scale.set(r * 0.36, sockH, r * 0.36);
-    sock.position.y = y0 + sockH / 2;
-    sock.renderOrder = 2;
-    const ringA = new Mesh(sockGeo, brass), ringB = new Mesh(sockGeo, brass);
-    ringA.scale.set(r * 0.4, sockH * 0.1, r * 0.4); ringA.position.y = y0 + sockH * 0.28;
-    ringB.scale.set(r * 0.4, sockH * 0.1, r * 0.4); ringB.position.y = y0 + sockH * 0.6;
-    ringA.renderOrder = ringB.renderOrder = 2;
+    const r = fontPx() * 0.57; // 1.5x the earlier bulb; scales with the headline so it fits at every width
+    const capH = r * 0.9, glassLen = r * 2.85, H = capH + glassLen;
+    const pivot = new Group();
+    const body = new Group(); // origin = where the thread ties on (top of the brass cap), y points up
+    pivot.add(body);
+
+    const thread = new Mesh(thinPlane, threadMat);
+    thread.renderOrder = 2;
+    pivot.add(thread);
+
+    // Eyelet the thread is tied to, brass holder sleeve, threaded screw cap with real ridges, dark insulator band
+    const eye = new Mesh(new TorusGeometry(r * 0.11, r * 0.022, 8, 20), brass);
+    eye.position.y = r * 0.08; eye.renderOrder = 2;
+    const sleeve = new Mesh(new CylinderGeometry(r * 0.46, r * 0.46, r * 0.26, 28), brass);
+    sleeve.position.y = -r * 0.1; sleeve.renderOrder = 2;
+    const profile: Vector2[] = [];
+    const y0 = -r * 0.23, y1 = -r * 0.82;
+    for (let i = 0; i <= 56; i++) {
+      const u = i / 56;
+      profile.push(new Vector2(r * 0.405 + Math.sin(u * Math.PI * 2 * 4.5) * 0.028 * r, lerp(y0, y1, u)));
+    }
+    const screw = new Mesh(new LatheGeometry(profile, 36), brass);
+    screw.renderOrder = 2;
+    const band = new Mesh(new CylinderGeometry(r * 0.4, r * 0.38, r * 0.08, 28), insulator);
+    band.position.y = -r * 0.86; band.renderOrder = 2;
+
+    // Glass envelope: a pear-shaped lathe with a rounded tip
+    const gp = new SplineCurve([
+      [0.4, 0], [0.44, -0.18], [0.58, -0.5], [0.8, -0.9], [0.95, -1.3], [1.0, -1.65], [0.95, -2.05], [0.78, -2.45], [0.48, -2.74], [0.2, -2.84], [0.0, -2.85],
+    ].map(([x, y]) => new Vector2(x * r, y * r))).getPoints(60);
     const glass = new ShaderMaterial({
-      vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, transparent: true, depthWrite: false,
+      vertexShader: GLASS_VERT, fragmentShader: GLASS_FRAG, transparent: true, depthWrite: false, side: DoubleSide,
       uniforms: { uLit: { value: 0 }, uRim: { value: rimNow }, uWarm: { value: warm }, uFade: { value: 1 } },
     });
-    const glassMesh = new Mesh(new SphereGeometry(1, 32, 20), glass);
-    glassMesh.scale.set(r, glassH, r);
-    glassMesh.position.y = y0 + sockH + glassH * 0.92;
-    glassMesh.renderOrder = 2;
-    // Tungsten filament: a small zigzag coil on two thin supports
-    const cy = glassMesh.position.y + r * 0.1;
-    const pts: Vector3[] = [];
-    for (let s = 0; s <= 24; s++) { const t = s / 24; pts.push(new Vector3((t - 0.5) * r * 0.8, Math.sin(t * Math.PI * 7) * r * 0.1, 0)); }
+    const env = new Mesh(new LatheGeometry(gp, 48), glass);
+    env.position.y = -capH; env.renderOrder = 3;
+
+    // Inside: glass stem, two lead wires, two supports and a hairpin tungsten filament (a real coil)
+    const stemTop = -capH, stemBot = -capH - r * 1.0;
+    const stem = new Mesh(thinPlane, stemMat);
+    stem.scale.set(r * 0.07, Math.abs(stemBot - stemTop), 1);
+    stem.position.y = (stemTop + stemBot) / 2; stem.renderOrder = 3;
+    const fx = r * 0.27, fTop = -capH - r * 1.42, fBot = -capH - r * 1.98;
+    const wire = (x0: number, ya: number, x1: number, yb: number, w = 1.2) => {
+      const m = new Mesh(thinPlane, wireMat);
+      const dx = x1 - x0, dy = yb - ya;
+      m.scale.set(Math.max(w, r * 0.014), Math.hypot(dx, dy), 1);
+      m.position.set((x0 + x1) / 2, (ya + yb) / 2, 0);
+      m.rotation.z = Math.atan2(dy, dx) - Math.PI / 2;
+      m.renderOrder = 3;
+      return m;
+    };
+    const leads = [wire(-r * 0.05, stemBot, -fx, fTop), wire(r * 0.05, stemBot, fx, fTop)];
+    const hooks = [wire(-r * 0.05, stemBot + r * 0.06, -fx, fTop + r * 0.1, 1), wire(r * 0.05, stemBot + r * 0.06, fx, fTop + r * 0.1, 1)];
+    const base: [number, number][] = [];
+    const seg = 40;
+    for (let s = 0; s <= seg; s++) base.push([-fx, lerp(fTop, fBot, s / seg)]);
+    for (let s = 1; s < 14; s++) { const a = (s / 14) * Math.PI; base.push([-fx * Math.cos(a), fBot - Math.sin(a) * fx * 0.8]); }
+    for (let s = 0; s <= seg; s++) base.push([fx, lerp(fBot, fTop, s / seg)]);
+    const cr = r * 0.022;
+    const pts = base.map(([x, y], i) => { const ph = i * 0.9; return new Vector3(x + Math.sin(ph) * cr, y, Math.cos(ph) * cr); });
     const fil = new MeshBasicMaterial({ color: 0xff8f3a, transparent: true, depthTest: false });
-    const coil = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), 48, Math.max(0.9, r * 0.035), 5), fil);
-    coil.position.y = cy;
-    coil.renderOrder = 4;
-    const stem = new Mesh(new PlaneGeometry(Math.max(1.2, r * 0.04), cy - (y0 + sockH)), brass);
-    stem.position.y = (cy + y0 + sockH) / 2;
-    stem.renderOrder = 3;
+    const coil = new Mesh(new TubeGeometry(new CatmullRomCurve3(pts), pts.length * 2, Math.max(0.8, r * 0.014), 4), fil);
+    coil.renderOrder = 5;
+
+    // Glows: a tight core on the filament and a wide halo around the whole bulb
+    const core = new SpriteMaterial({ map: haloTex, transparent: true, depthTest: false, depthWrite: false, color: 0xffd9a0, blending: AdditiveBlending });
+    const coreSprite = new Sprite(core);
+    coreSprite.scale.setScalar(r * 1.7); coreSprite.position.y = (fTop + fBot) / 2; coreSprite.renderOrder = 6;
     const halo = new SpriteMaterial({ map: haloTex, transparent: true, depthTest: false, depthWrite: false, color: 0xffa860 });
     const haloSprite = new Sprite(halo);
-    haloSprite.scale.setScalar(r * 5.6);
-    haloSprite.position.y = glassMesh.position.y;
-    haloSprite.renderOrder = 4;
-    group.add(sock, ringA, ringB, glassMesh, stem, coil, haloSprite);
-    scene.add(group);
-    bulb = { group, r, H, glass, fil, halo, haloSprite };
+    haloSprite.scale.setScalar(r * 6); haloSprite.position.y = -capH - r * 1.5; haloSprite.renderOrder = 5;
+
+    body.add(eye, sleeve, screw, band, env, stem, ...leads, ...hooks, coil, coreSprite, haloSprite);
+    scene.add(pivot);
+    rig = { pivot, body, thread, r, H, capH, glass, fil, core, halo, haloSprite, coreSprite };
     theme();
   };
 
@@ -268,32 +306,39 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
     build();
   };
 
-  /* ---------- Where the bulb lands: the top of the "m" in "Rooms" (x-height), measured from the DOM ---------- */
+  /* ---------- Where it hangs: just above "Rooms" (the "m" on desktop, the end of the "s" on phones) ---------- */
   const measureCtx = document.createElement('canvas').getContext('2d')!;
-  let mRange: Range | null = null;
-  const findM = () => {
+  let rangeCache: { phone: boolean; range: Range } | null = null;
+  const findLetter = (phone: boolean) => {
     if (!title) return null;
-    if (mRange && title.contains(mRange.startContainer)) return mRange;
+    if (rangeCache && rangeCache.phone === phone && title.contains(rangeCache.range.startContainer)) return rangeCache.range;
     const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const i = (n.textContent || '').indexOf('Rooms');
-      if (i >= 0) { mRange = document.createRange(); mRange.setStart(n, i + 3); mRange.setEnd(n, i + 4); return mRange; }
+      if (i >= 0) {
+        const k = i + (phone ? 4 : 3);
+        const range = document.createRange(); range.setStart(n, k); range.setEnd(n, k + 1);
+        rangeCache = { phone, range };
+        return range;
+      }
     }
     return null;
   };
-  const target = { x: W * 0.3, y: 260 };
+  const target = { x: 300, y: 260 }; // x: thread; y: top edge of the letters
   const measure = () => {
-    const range = findM();
+    const phone = W < 900;
+    const range = findLetter(phone);
     if (!range || !title) return;
     const rc = range.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
     if (!rc.width) return;
     const cs = getComputedStyle(title);
     measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const m = measureCtx.measureText('m');
+    const m = measureCtx.measureText(phone ? 's' : 'm');
     const fontAsc = m.fontBoundingBoxAscent ?? parseFloat(cs.fontSize) * 0.95;
     const inkAsc = m.actualBoundingBoxAscent ?? parseFloat(cs.fontSize) * 0.5;
-    target.x = rc.left + rc.width / 2 - cr.left;
-    target.y = rc.top + (fontAsc - inkAsc) - cr.top + parseFloat(cs.fontSize) * 0.035; // top edge of the letters
+    const r = rig ? rig.r : parseFloat(cs.fontSize) * 0.57;
+    target.x = phone ? rc.right - cr.left - r * 0.1 : rc.left + rc.width / 2 - cr.left;
+    target.y = rc.top + (fontAsc - inkAsc) - cr.top + parseFloat(cs.fontSize) * 0.035;
   };
 
   /* ---------- Input: hovering (or tapping) the bulb ---------- */
@@ -311,37 +356,46 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
   document.addEventListener('pointerleave', onLeave);
 
   /* ---------- Loop ---------- */
-  const clang = makeClang();
-  let dropAt = Math.max(readyAt + DROP_DELAY, performance.now() + 700); // 700 ms lets the dark fade in first
-  let impactsHeard = 0, hot = 0, flick = 1, nextFlick = 0, running = false, raf = 0, visible = true, done = false;
+  const tink = makeTink();
+  // If the scene is ready late, shift the whole timeline so the drop is still seen
+  const dropAt = Math.max(readyAt + DROP_AFTER, performance.now() + 150);
+  let tinked = false, hot = 0, flick = 1, nextFlick = 0, running = false, raf = 0, visible = true;
   const ember = new Color('#ff8f3a'), bright = new Color('#ffe2a8'), white = new Color('#fff6dc');
+  const v = new Vector3();
 
   const frame = (now: number) => {
     raf = 0;
-    if (!running || !bulb) return;
-    const b = bulb;
+    if (!running || !rig) return;
+    const b = rig, r = b.r;
     const t = (now - dropAt) / 1000; // seconds since the drop (negative before it)
     const th = THEMES[glowKey];
     measure();
 
-    // Position from the baked tables
-    const D = target.y + b.H; // fall distance: from fully above the view down to the landing surface
+    // Geometry: the glass tip hangs just above the letters on a long thread from a virtual pivot far above the view
     const tt = Math.max(0, t);
-    const f = at(baked.fall, tt), hop = at(baked.hop, tt), tilt = at(baked.tilt, tt), sq = at(baked.squash, tt);
-    const lean = Math.abs(Math.sin(tilt)) * b.r * 0.36; // a tilted base lifts one corner
-    const lift = D * f + hop * b.r + lean;
-    const bottom = target.y - lift; // base stays on the surface while squashing
-    const cy = bottom - (b.H * sq) / 2;
-    const cx = target.x + b.r * 0.6 * f;
-    b.group.position.set(cx, -cy, 0);
-    b.group.rotation.z = -tilt;
-    b.group.scale.set(1 + (1 - sq) * 0.6, sq, 1);
-    b.group.visible = t >= 0;
+    const attEq = target.y - r * 0.08 - b.H; // y of the thread tie point when hanging still
+    const fall = at(baked.fall, tt), stretch = at(baked.stretch, tt), swing = at(baked.swing, tt);
+    const D = attEq + b.H + 20; // from fully above the view down to the hanging height
+    const att = attEq - D * fall + stretch * r;
+    const pivotY = attEq - b.H * 3.2;
+    const Lp = att - pivotY;
+    const ang = (swing * r * 0.8) / (b.H * 3.2); // swing amplitude: about 0.8 bulb radii sideways
+    b.pivot.position.set(target.x, -pivotY, 0);
+    b.pivot.rotation.z = ang; // positive: the bulb swings toward +x
+    b.body.position.y = -Lp;
+    b.thread.scale.set(Math.max(1.3, r * 0.022), Lp, 1);
+    b.thread.position.y = -Lp / 2;
+    b.pivot.visible = t > -0.05;
+    b.pivot.updateMatrixWorld(true);
 
-    // Sound: once per baked impact
-    while (impactsHeard < IMPACT.length && t >= IMPACT[impactsHeard]) { clang([1, 0.5, 0.25, 0.12][impactsHeard]); impactsHeard++; }
+    // The glass center in canvas coordinates (for hover and the light)
+    v.set(0, -b.capH - r * 1.45, 0);
+    b.body.localToWorld(v);
+    const cx = v.x, cy = -v.y;
 
-    // The bulb stays on its word when the hero is scrolled, and fades with the headline
+    if (!tinked && t >= TAUT) { tinked = true; tink(); }
+
+    // The bulb stays by its word when the hero is scrolled, and fades with the headline
     const fade = content ? clamp(parseFloat(content.style.opacity || '1')) : 1;
 
     // Light: ignition, then a front spreads out from the bulb until the whole hero is bright
@@ -352,32 +406,36 @@ export function startHeroScene(hero: HTMLElement, canvas: HTMLCanvasElement, rea
 
     // Hover: the filament burns brighter and flickers (only once the bulb is lit)
     const dist = Math.hypot(px - cx, py - cy);
-    const hovering = ign > 0.9 && dist < b.r * 1.5 && (ptype !== 'touch' || now < touchUntil);
+    const hovering = ign > 0.9 && dist < r * 1.5 && (ptype !== 'touch' || now < touchUntil);
     hot += ((hovering ? 1 : 0) - hot) * 0.18;
     if (now > nextFlick) {
       flick = Math.random() < 0.2 ? 0.3 + 0.25 * Math.random() : 0.82 + 0.18 * Math.random();
       nextFlick = now + 35 + Math.random() * 60;
     }
-    const burn = 1 + hot * (0.9 * flick - 0.1); // 1 normally, up to about 1.8 when hovered
-    const level = ign * (hovering || hot > 0.05 ? lerp(1, burn, hot) : 1);
+    const burn = 1 + hot * (0.9 * flick - 0.1);
+    const level = ign * lerp(1, burn, hot);
 
-    darkMat.uniforms.uL.value.set(cx, cy - b.r * 0.3, Math.max(1, reach * spread), ign);
+    darkMat.uniforms.uL.value.set(cx, cy, Math.max(1, reach * spread), ign);
     darkMat.uniforms.uDark.value = th.dark * (1 - smooth(0.78, 1, spread));
     darkMat.uniforms.uGlow.value = th.glow * (0.7 + 0.6 * spread);
     veil.visible = darkMat.uniforms.uDark.value > 0.003;
 
     rimNow.copy(pale).lerp(rim, smooth(0.1, 0.9, spread));
-    b.glass.uniforms.uLit.value = ign * (0.7 + 0.5 * (level - ign * 1));
+    threadMat.color.copy(rimNow);
+    threadMat.opacity = fade;
+    b.glass.uniforms.uLit.value = ign * (0.7 + 0.5 * (level - ign));
     b.glass.uniforms.uFade.value = fade;
-    brass.color.copy(brassBase).multiplyScalar(0.55 + 0.45 * Math.max(ign, spread));
-    brass.opacity = fade;
+    brass.color.copy(brassBase).multiplyScalar(0.5 + 0.5 * Math.max(ign, spread));
+    brass.opacity = fade; insulator.opacity = fade; wireMat.opacity = fade; stemMat.opacity = 0.3 * fade;
     b.fil.color.copy(ember).lerp(bright, clamp(ign * 0.8)).lerp(white, clamp((level - 1) * 1.1));
-    b.fil.opacity = (0.28 + 0.72 * clamp(level)) * fade;
+    b.fil.opacity = (0.3 + 0.7 * clamp(level)) * fade;
+    b.core.color.copy(ember).lerp(white, clamp(ign * 0.6 + (level - 1)));
+    b.core.opacity = clamp(level * 0.75) * fade;
+    b.coreSprite.scale.setScalar(r * (1.7 + 0.9 * Math.max(0, level - 1)));
     b.halo.color.copy(ember).lerp(bright, clamp(spread)).lerp(white, clamp((level - 1) * 0.8));
-    b.halo.opacity = clamp(level * (glowKey === 'dark' ? 0.9 : 0.5)) * fade * (t > 0 ? 1 : 0);
-    b.haloSprite.scale.setScalar(b.r * (5.6 + 2.2 * Math.max(0, level - 1)));
+    b.halo.opacity = clamp(level * (glowKey === 'dark' ? 0.9 : 0.5)) * fade;
+    b.haloSprite.scale.setScalar(r * (6 + 2.4 * Math.max(0, level - 1)));
 
-    if (!done && t > SETTLE + 4) done = true;
     renderer.render(scene, camera);
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
     else running = false;
