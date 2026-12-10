@@ -291,11 +291,6 @@ function setupReveals() {
     ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => tl.play() });
   });
 
-  $$('[data-parallax]').forEach((el) => {
-    const host = el.parentElement!;
-    gsap.fromTo(el, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: true } });
-  });
-
   $$('[data-float]').forEach((el) => {
     const speed = parseFloat(el.dataset.float || '0.1');
     gsap.fromTo(el, { y: () => -speed * innerHeight }, { y: () => speed * innerHeight, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
@@ -386,6 +381,65 @@ function pills() {
 function introPills() {
   if (reduced) return;
   $$('[data-intro-split]').forEach((h, i) => pillsIn($$('.pimg', h), 0.45 + i * 0.1));
+}
+
+/* --------------------------------------------------------------------------
+   Photo drift: each photo moves a little faster than the page along the scroll
+   direction (so photos feel layered), a different depth per photo. Transform only.
+   .media__inner extends 9% of the frame past each edge, so +-4.5% of its height
+   (about 5% of the frame) never exposes an edge. Does not touch opacity or clipping.
+   -------------------------------------------------------------------------- */
+function photoDrift() {
+  if (reduced) return;
+  $$<HTMLElement>('[data-parallax]').forEach((el, i) => {
+    const host = el.parentElement!;
+    const depth = 0.55 + (((i * 5) % 7) / 6) * 0.45; // 0.55 to 1.0
+    const amp = 4.5 * depth;
+    gsap.fromTo(el, { yPercent: amp }, { yPercent: -amp, ease: 'none', force3D: true, scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Pill pan: the photo inside a heading pill is larger than the pill (CSS) and
+   slides around behind it. Mouse: the view follows the pointer, eased. Touch:
+   a gentle pan tied to scroll. The pill itself never moves.
+   -------------------------------------------------------------------------- */
+type PillItem = { el: HTMLElement; mx: number; my: number; qx: (v: number) => void; qy: (v: number) => void };
+function pillPan() {
+  if (reduced) return;
+  const items: PillItem[] = [];
+  $$<HTMLElement>('.pimg').forEach((el) => {
+    const layer = $<HTMLElement>('picture, .ph', el);
+    if (!layer) return;
+    items.push({
+      el, mx: 0, my: 0,
+      qx: gsap.quickTo(layer, 'x', { duration: 1.1, ease: 'power3.out' }),
+      qy: gsap.quickTo(layer, 'y', { duration: 1.1, ease: 'power3.out' }),
+    });
+  });
+  if (!items.length) return;
+  // Travel is a little under the overhang set in CSS (10% wide, 22% tall), so no edge shows
+  const measure = () => items.forEach((it) => { it.mx = it.el.offsetWidth * 0.09; it.my = it.el.offsetHeight * 0.2; });
+  measure();
+  addEventListener('resize', measure);
+
+  if (finePointer) {
+    const seen = new Set<PillItem>();
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      const it = items.find((x) => x.el === e.target);
+      if (!it) return;
+      if (e.isIntersecting) seen.add(it); else seen.delete(it);
+    }), { rootMargin: '120px' });
+    items.forEach((it) => io.observe(it.el));
+    const aim = (nx: number, ny: number) => seen.forEach((it) => { it.qx(-nx * it.mx); it.qy(-ny * it.my); });
+    addEventListener('pointermove', (e) => aim((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2), { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => aim(0, 0));
+  } else {
+    items.forEach((it) => ScrollTrigger.create({
+      trigger: it.el, start: 'top bottom', end: 'bottom top',
+      onUpdate: (self) => { const t = (self.progress - 0.5) * 2; it.qx(-t * it.mx * 0.8); it.qy(t * it.my * 0.6); },
+    }));
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1428,6 +1482,8 @@ async function boot() {
   setupReveals();
   typewriter();
   pills();
+  photoDrift();
+  pillPan();
   heroScroll();
   workPan();
   years();
