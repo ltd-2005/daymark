@@ -44,7 +44,11 @@
 .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.7s var(--ease-out); }
 .hero__gl.is-on { opacity: 1; }
 /* Still picture of the bulb on "Rooms": only for prefers-reduced-motion, or when WebGL cannot start */
-.hero__still { display: none; position: absolute; z-index: 3; left: 2.08em; top: -0.89em; width: 0.76em; height: auto; overflow: visible; color: var(--text); pointer-events: none; }
+.hero__still { display: none; position: absolute; z-index: 3; left: 1.91em; top: -1.9em; width: 1.1em; color: var(--text); pointer-events: none; }
+.hero__still svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* the thread the bulb hangs from, running up out of view */
+.hero__still::before { content: ''; position: absolute; left: 50%; bottom: 100%; width: 1.5px; height: 120vh; background: color-mix(in oklab, currentColor 70%, transparent); }
+@media (max-width: 899px) { .hero__still { left: 2.85em; } }
 .hero--nogl .hero__still { display: block; }
 @media (prefers-reduced-motion: reduce) { .hero__still { display: block; } .hero__gl { display: none; } }
 
@@ -746,7 +750,7 @@
 .scatter { display: inline-block; white-space: nowrap; }
 .scatter__ch { display: inline-block; transition: color 0.5s var(--ease-out), text-shadow 0.6s var(--ease-out); transition-delay: calc(var(--i, 0) * 45ms); }
 /* Hover: the letters light up one after another, left to right */
-.scatter.is-lit .scatter__ch { color: color-mix(in oklab, var(--accent) 62%, #fff4d8); text-shadow: 0 0 0.32em color-mix(in oklab, var(--accent) 60%, transparent), 0 0 0.9em color-mix(in oklab, var(--accent) 30%, transparent); }
+.scatter.is-lit .scatter__ch { color: color-mix(in oklab, var(--accent) 90%, #fff); text-shadow: 0 0 0.16em #fff, 0 0 0.5em rgb(255 255 255 / 0.85), 0 0 1.1em rgb(255 255 255 / 0.5); }
 
 /* ---------- Case study: the long version ---------- */
 .cs-hero__sub { color: rgb(241 243 238 / 0.86); font-size: clamp(1rem, 1.3vw, 1.2rem); max-width: 40ch; }

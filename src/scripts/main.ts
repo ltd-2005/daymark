@@ -484,9 +484,18 @@ function heroScroll() {
   });
 }
 
-/* Hero falling bulb: three.js is fetched only once the page is visible (loader done) and has finished
-   loading. The bulb drops exactly 2 s after that moment. Reduced motion, Save-Data, 2G and WebGL
-   failures keep the still picture of the bulb on "Rooms" (and no sound, no dark). */
+/* Hero hanging bulb: three.js is fetched as soon as the page has loaded (so it is ready when the loader
+   is gone), but the scene starts only once the page is visible. The bulb drops right away and lights up
+   1 s after that moment. Reduced motion, Save-Data, 2G and WebGL failures keep the still picture of the
+   bulb above "Rooms" (no dark, no sound). */
+let sceneModule: Promise<typeof import('./hero-scene')> | null = null;
+const loadScene = () => (sceneModule ??= import('./hero-scene'));
+if (!reduced && $('[data-hero-gl]')) {
+  const c = (navigator as any).connection || {};
+  if (!c.saveData && !/2g/.test(c.effectiveType || '')) {
+    if (document.readyState === 'complete') loadScene(); else addEventListener('load', () => loadScene(), { once: true });
+  }
+}
 function heroLamp() {
   const hero = $('[data-hero]');
   const canvas = $<HTMLCanvasElement>('[data-hero-gl]');
@@ -495,7 +504,7 @@ function heroLamp() {
   if (c.saveData || /2g/.test(c.effectiveType || '')) { hero.classList.add('hero--nogl'); return; }
   const go = () => {
     const readyAt = performance.now();
-    import('./hero-scene').then((m) => m.startHeroScene(hero, canvas, readyAt)).catch(() => hero.classList.add('hero--nogl'));
+    loadScene().then((m) => m.startHeroScene(hero, canvas, readyAt)).catch(() => hero.classList.add('hero--nogl'));
   };
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 }
