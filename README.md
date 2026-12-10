@@ -25,7 +25,7 @@ For a custom domain, add `public/CNAME` with the domain, and set `SITE_URL` to i
 Every photo slot is the `Media` component (`src/components/Media.astro`). Each slot has a file name, numbered to match its prompt (the number is ignored when building), listed with its prompt in `docs/image-prompts.md`. Until a photo exists the slot draws a designed placeholder.
 
 1. Generate the photos from `docs/image-prompts.md` and save each one under its numbered file name (for example `36-kitchen-toward-harbor-window.jpg`) in one folder.
-2. Run `python3 tools/make-photos.py <that folder>`. It crops and sizes each photo for its slot (`tools/photo-slots.json`) and writes AVIF and WebP files to `public/photos/`.
+2. Run `python3 tools/make-photos.py <that folder>`. It crops and sizes each photo for its slot (`tools/photo-slots.json`) and writes AVIF and WebP files to `public/photos/`: the largest size each original can give (never enlarged, quality 80+), 480 and 960 px steps for `srcset`, and a `manifest.json` that `Media.astro` reads. The generator's corner logo is cropped out (`LOGO_ZONE` in the script).
 3. Build or push. The site serves AVIF with a WebP fallback, loads photos ahead of the scroll and fades each one in once it has decoded.
 
 Small photos set inline in headings (the pills) use `PillImage` and a separate crop. Save the photo under the same base name and `make-photos.py` also writes a `<name>-pill` 600x400 crop for each name listed in `tools/pill-photos.json`. Without it the pill shows a tinted stand-in.
