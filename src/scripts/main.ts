@@ -1141,7 +1141,7 @@ function prepareIntro() {
 
 /* --------------------------------------------------------------------------
    Photos: load ahead of the scroll so nothing is blank when it arrives.
-   Within two screens loads now; after the page settles, the rest queue in
+   Within three screens loads now; after the page settles, the rest queue in
    nearest first, three at a time. Save-Data and 2G only get the near part.
    -------------------------------------------------------------------------- */
 function loadAhead() {
@@ -1160,7 +1160,7 @@ function loadAhead() {
   };
   const near = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { near.unobserve(e.target); fetchNow(e.target as HTMLImageElement); }
-  }), { rootMargin: '200% 0px' });
+  }), { rootMargin: '300% 0px' });
   lazy.forEach((img) => near.observe(img));
   const c = (navigator as any).connection || {};
   if (c.saveData || /2g/.test(c.effectiveType || '')) return;
