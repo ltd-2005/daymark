@@ -102,16 +102,23 @@ addEventListener('pointermove', (e) => {
   }
 }, { passive: true });
 if (!reduced) {
-  // Window light follows the pointer. Writes only when the rounded value changes, so a
-  // still pointer costs nothing (a root custom property restyles every placeholder).
+  // Window light follows the pointer. The values are written only onto the elements that
+  // read them (the hero shaft and any placeholder), and only while those are on screen.
+  // Writing them on <html> made every pointer move restyle the whole page (34 s of style
+  // recalculation over one scripted scroll at 4x CPU), so never put --px/--py on the root.
+  const lit = new Set<HTMLElement>();
+  const litIO = new IntersectionObserver((es) => es.forEach((e) => { e.isIntersecting ? lit.add(e.target as HTMLElement) : lit.delete(e.target as HTMLElement); }), { rootMargin: '100px' });
+  $$<HTMLElement>('.hero__shaft, .ph').forEach((el) => litIO.observe(el));
   let lastX = '', lastY = '';
   gsap.ticker.add(() => {
     if (Math.abs(pointer.tx - pointer.cx) < 0.0005 && Math.abs(pointer.ty - pointer.cy) < 0.0005) return;
     pointer.cx += (pointer.tx - pointer.cx) * 0.06;
     pointer.cy += (pointer.ty - pointer.cy) * 0.06;
     const x = pointer.cx.toFixed(3), y = pointer.cy.toFixed(3);
-    if (x !== lastX) { lastX = x; root.style.setProperty('--px', x); }
-    if (y !== lastY) { lastY = y; root.style.setProperty('--py', y); }
+    const dx = x !== lastX, dy = y !== lastY;
+    lastX = x; lastY = y;
+    if (!lit.size || (!dx && !dy)) return;
+    lit.forEach((el) => { if (dx) el.style.setProperty('--px', x); if (dy) el.style.setProperty('--py', y); });
   });
 }
 
