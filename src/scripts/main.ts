@@ -41,8 +41,19 @@ const scrollTo = (target: number | string | HTMLElement) => {
 const scrollKeys = new Set([' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']);
 const isLocked = () => !!lenis?.isStopped;
 const inField = (t: EventTarget | null) => t instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-addEventListener('wheel', (e) => { if (isLocked()) e.preventDefault(); }, { passive: false });
-addEventListener('touchmove', (e) => { if (isLocked()) e.preventDefault(); }, { passive: false });
+// A non-passive wheel/touchmove listener makes the browser wait for the main thread before every scroll,
+// so it exists only while Lenis is stopped (loader, menu, lightbox, transitions).
+const blockScroll = (e: Event) => e.preventDefault();
+const setBlock = (on: boolean) => {
+  const m = on ? addEventListener : removeEventListener;
+  m('wheel', blockScroll, { passive: false });
+  m('touchmove', blockScroll, { passive: false });
+};
+if (lenis) {
+  const stop = lenis.stop.bind(lenis), start = lenis.start.bind(lenis);
+  lenis.stop = () => { stop(); setBlock(true); };
+  lenis.start = () => { start(); setBlock(false); };
+}
 addEventListener('keydown', (e) => { if (isLocked() && scrollKeys.has(e.key) && !inField(e.target) && !(e.target instanceof HTMLButtonElement && e.key === ' ')) e.preventDefault(); });
 
 const sbar = document.createElement('div');
@@ -398,12 +409,22 @@ function introPills() {
    -------------------------------------------------------------------------- */
 function photoDrift() {
   if (reduced) return;
+  // Chromium and Safari 26 can run this scroll-linked drift on the compositor (CSS view timeline),
+  // which takes 70 scrubbed triggers off the main thread. Other browsers keep the GSAP version below.
+  const native = CSS.supports('animation-timeline: view()');
   $$<HTMLElement>('[data-parallax]').forEach((el, i) => {
     const host = el.parentElement!;
     const depth = 0.55 + (((i * 5) % 7) / 6) * 0.45; // 0.55 to 1.0
     const amp = 4.5 * depth;
-    gsap.fromTo(el, { yPercent: amp }, { yPercent: -amp, ease: 'none', force3D: true, scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (native) { el.style.setProperty('--amp', amp.toFixed(2)); host.classList.add('drifts'); return; }
+    gsap.fromTo(el, { yPercent: amp }, { yPercent: -amp, ease: 'none', force3D: false, scrollTrigger: { trigger: host, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
+}
+
+/* Photos near the screen get a compositing layer for their drift; the rest stay flat */
+function liveLayers() {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('is-live', e.isIntersecting)), { rootMargin: '150px 0px' });
+  $$('.media, .pimg').forEach((el) => io.observe(el));
 }
 
 /* --------------------------------------------------------------------------
@@ -1229,9 +1250,16 @@ function loadAhead() {
   if (c.saveData || /2g/.test(c.effectiveType || '')) return;
   const idle = (f: () => void) => ((window as any).requestIdleCallback ? (window as any).requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 50));
   const go = () => {
-    const mid = innerHeight / 2;
-    const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, d: Math.abs(r.top + r.height / 2 - mid) }; }).sort((a, b) => a.d - b.d);
-    const next = (): void => { const j = q.shift(); if (j) fetchNow(j.img).then(next, next); };
+    // Page positions are measured once; each pick then costs no layout and always starts from wherever the visitor is now
+    const q = lazy.map((img) => { const r = img.getBoundingClientRect(); return { img, y: r.top + scrollY + r.height / 2 }; });
+    const next = (): void => {
+      if (!q.length) return;
+      const mid = scrollY + innerHeight / 2;
+      let best = 0;
+      for (let i = 1; i < q.length; i++) if (Math.abs(q[i].y - mid) < Math.abs(q[best].y - mid)) best = i;
+      const j = q.splice(best, 1)[0];
+      fetchNow(j.img).then(next, next);
+    };
     for (let k = 0; k < 3; k++) next();
   };
   if (document.readyState === 'complete') idle(go); else addEventListener('load', () => idle(go), { once: true });
@@ -1336,6 +1364,7 @@ function expandInto(a: HTMLAnchorElement): boolean {
   const clone = media.cloneNode(true) as HTMLElement;
   clone.removeAttribute('data-reveal-media');
   clone.classList.add('media--flying');
+  clone.classList.remove('drifts');
   Object.assign(clone.style, {
     position: 'fixed', left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`,
     margin: '0', zIndex: '105', aspectRatio: 'auto', transform: 'none', clipPath: 'none', filter: 'none',
@@ -1375,6 +1404,7 @@ function lightbox() {
     const m = items[i].querySelector('.media')!.cloneNode(true) as HTMLElement;
     m.removeAttribute('data-reveal-media');
     m.style.clipPath = 'none';
+    m.classList.remove('drifts');
     m.querySelector<HTMLElement>('.media__inner')?.style.setProperty('transform', 'none');
     stage.replaceChildren(m);
     cap.textContent = items[i].dataset.caption || '';
@@ -1490,6 +1520,7 @@ async function boot() {
   typewriter();
   pills();
   photoDrift();
+  liveLayers();
   pillPan();
   heroScroll();
   workPan();

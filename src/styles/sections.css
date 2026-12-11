@@ -22,7 +22,7 @@
 .hero__caption {
   position: absolute; left: var(--gutter); bottom: 2rem; z-index: 2;
   display: inline-flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.9rem 0.7rem 1.1rem;
-  border-radius: var(--pill); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--pill); background: var(--glass);
   box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 rgb(255 255 255 / 0.2);
   opacity: 0; transform: translateY(20px); pointer-events: none;
 }
@@ -227,13 +227,13 @@
 
 /* ---------- Work index ---------- */
 .work-tools { position: sticky; top: calc(var(--nav-h) + 0.5rem); z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.4rem; }
-.filters { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.35rem; border-radius: var(--pill); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--line); }
+.filters { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.35rem; border-radius: var(--pill); background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
 .filter { position: relative; padding: 0.55rem 1.05rem; border-radius: var(--pill); font-size: 0.92rem; transition: color 0.5s var(--ease-out); }
 .filter sup { font-family: var(--f-mono); font-size: 0.68rem; margin-left: 0.2rem; opacity: 0.6; }
 .filter.is-active { color: var(--deep-text); }
 .filter__pill { position: absolute; z-index: -1; inset: 0; border-radius: var(--pill); background: var(--deep); }
 .filter { isolation: isolate; }
-.views { display: flex; gap: 0.3rem; padding: 0.35rem; border-radius: var(--pill); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: inset 0 0 0 1px var(--line); }
+.views { display: flex; gap: 0.3rem; padding: 0.35rem; border-radius: var(--pill); background: var(--glass); box-shadow: inset 0 0 0 1px var(--line); }
 .views button { width: 40px; height: 40px; border-radius: 25%; display: grid; place-items: center; transition: background-color 0.4s, color 0.4s; }
 .views button[aria-pressed='true'] { background: var(--deep); color: var(--deep-text); }
 
@@ -307,7 +307,7 @@
 .ba__before .ph { filter: grayscale(0.85) brightness(0.8) sepia(0.15); }
 .ba__handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: #f1f3ee; transform: translateX(-1px); pointer-events: none; }
 .ba__knob { position: absolute; top: 50%; left: 50%; width: 56px; height: 56px; border-radius: 25%; translate: -50% -50%; background: #f1f3ee; color: var(--spruce); display: grid; place-items: center; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25); }
-.ba__tag { position: absolute; top: 1rem; z-index: 2; font-family: var(--f-mono); font-size: 0.75rem; padding: 0.35rem 0.7rem; border-radius: var(--pill); background: rgb(20 25 23 / 0.55); color: #f1f3ee; backdrop-filter: blur(8px); }
+.ba__tag { position: absolute; top: 1rem; z-index: 2; font-family: var(--f-mono); font-size: 0.75rem; padding: 0.35rem 0.7rem; border-radius: var(--pill); background: rgb(20 25 23 / 0.55); color: #f1f3ee; }
 .ba__tag--l { left: 1rem; }
 .ba__tag--r { right: 1rem; }
 .ba__range { position: absolute; inset: 0; opacity: 0; cursor: ew-resize; width: 100%; margin: 0; }
@@ -837,7 +837,8 @@
 }
 
 /* ---------- Gallery: the archive wall (a dark band) ---------- */
-body { transition: background-color 0.9s var(--ease-out), color 0.9s var(--ease-out); }
+/* Only the background fades. Text color is inherited by the whole tree, so fading it restyled ~3000 elements every frame; it flips once, while the background is half way. */
+body { transition: background-color 0.9s var(--ease-out), color 0s linear 0.3s; }
 body.is-inverted {
   --bg: #0f1714; --bg-2: #16211d; --text: #e7eae5; --muted: #9aa39e;
   --line: color-mix(in oklab, #e7eae5 13%, transparent); --line-strong: color-mix(in oklab, #e7eae5 26%, transparent);
