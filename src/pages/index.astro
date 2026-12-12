@@ -5,14 +5,16 @@ import Media from '../components/Media.astro';
 import Button from '../components/Button.astro';
 import Icon from '../components/Icon.astro';
 import Marquee from '../components/Marquee.astro';
+import MotionLab from '../components/MotionLab.astro';
 import { marquees } from '../data/marquees';
 import { featured, projects, timeline, showcase } from '../data/projects';
 import { services, process, materials, testimonials, posts, faqs } from '../data/content';
 import { cta, site } from '../data/site';
 import { url } from '../lib/url';
+import { rich } from '../lib/rich';
 
 const manifesto =
-  'Most rooms are designed for a photograph in July. We design for a Tuesday in February, when the light comes in low at three and everyone is home.';
+  'Most rooms are designed for a photograph in July. **We design for a Tuesday in February**, when the light comes in low at three and **everyone is home.**';
 // Gallery: every project photo, dealt round-robin so neighbors come from different houses
 const wallTiles = (() => {
   const out: { p: (typeof projects)[number]; img: (typeof projects)[number]['images'][number]; room: number }[] = [];
@@ -53,7 +55,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
     <div class="hero__content wrap" data-hero-content>
       <h1 class="display hero__title" data-hero-title>Rooms that hold the <em class="scatter" data-scatter aria-label="light.">{[...'light.'].map((c) => <span class="scatter__ch" aria-hidden="true">{c}</span>)}</em></h1>
-      <p class="lede hero__lede" data-hero-fade>An interior design studio in Portland, Maine, designing homes and inns along the coast and inland.</p>
+      <p class="lede hero__lede" data-hero-fade>An interior design studio in <strong class="hl">Portland, Maine</strong>, designing <strong class="hl">homes and inns</strong> along the coast and inland.</p>
       <div class="hero__ctas" data-hero-fade>
         <Button href="/contact">{cta.contact}</Button>
         <Button href="/work" variant="text" icon="arrowRight">{cta.work}</Button>
@@ -70,7 +72,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
   <!-- Manifesto: words fill in with scroll -->
   <section class="manifesto wrap" data-manifesto>
     <p class="eyebrow" data-reveal>Our approach</p>
-    <p class="manifesto__text h2" data-words>{manifesto}</p>
+    <p class="manifesto__text h2" data-words set:html={rich(manifesto)} />
     <div class="manifesto__float manifesto__float--l" data-float="-0.18"><Media tone="fog" label="Low winter light across a pine floor" ratio="4/5" /></div>
     <div class="manifesto__float manifesto__float--r" data-float="0.12"><Media tone="ember" label="Lamp-lit reading corner at dusk" ratio="3/4" /></div>
   </section>
@@ -130,7 +132,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
               <span class="years__thumb"><Media tone={p.tone} label={p.images[0].label} ratio="4/3" parallax={false} showLabel={false} /></span>
               <h3 class="years__name"><a href={url(`/work/${p.slug}`)} data-media="[data-year-img].is-active .media">{p.title}</a></h3>
               <span class="meta years__meta">{p.year}, {p.town}</span>
-              <p class="years__text"><span>{s.history[s.history.length - 1].text}</span></p>
+              <p class="years__text"><span set:html={rich(s.history[s.history.length - 1].text)} /></p>
             </li>
           );
         })}
@@ -167,7 +169,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
           </button>
           <div class="svc__body" id={`svc-${s.slug}`}>
             <div class="svc__inner">
-              <p class="svc__text">{s.body}</p>
+              <p class="svc__text" set:html={rich(s.body)} />
               <ul class="svc__list">{s.includes.map((x) => <li>{x}</li>)}</ul>
               <a class="svc__link" href={url(`/services#${s.slug}`)}>How {s.title.toLowerCase()} works <Icon name="arrowRight" size={16} /></a>
             </div>
@@ -189,7 +191,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
         <li class="step" data-step>
           <span class="step__num">{String(i + 1).padStart(2, '0')}</span>
           <h3 class="step__name">{step.title}</h3>
-          <p class="step__body">{step.body}</p>
+          <p class="step__body" set:html={rich(step.body)} />
           <p class="step__time meta">{step.time}</p>
         </li>
       ))}
@@ -296,22 +298,25 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
   </section>
 
+  <!-- Motion & Interactive Mechanics: four live demos -->
+  <MotionLab />
+
   <!-- Materials: scattered photos and notes, loosely overlapping -->
   <section class="strew-sec wrap">
     <p class="eyebrow" data-reveal>Materials</p>
     <h2 class="h2" data-split>Made in Maine, <PillImage photo="material-granite" tone="granite" /> <em>mostly.</em></h2>
     <div class="strew">
       <div class="sc sc--photo sc--p0"><Media tone="granite" label="Material: granite" photo="material-granite" ratio="4/5" parallax={false} showLabel={false} /></div>
-      <article class="sc sc--note sc--n0 spot" data-reveal><h3 class="h3">{materials[0].title}</h3><p>{materials[0].body}</p></article>
-      <article class="sc sc--note sc--n1 spot" data-reveal><span class="sc__plank" aria-hidden="true"></span><h3 class="h3">{materials[1].title}</h3><p>{materials[1].body}</p></article>
+      <article class="sc sc--note sc--n0 spot" data-reveal><h3 class="h3">{materials[0].title}</h3><p set:html={rich(materials[0].body)} /></article>
+      <article class="sc sc--note sc--n1 spot" data-reveal><span class="sc__plank" aria-hidden="true"></span><h3 class="h3">{materials[1].title}</h3><p set:html={rich(materials[1].body)} /></article>
       <article class="sc sc--note sc--n2 spot" data-reveal>
         <span class="sc__chips" aria-hidden="true"><i style="--c:#d9d4c7"></i><i style="--c:#8a8f6e"></i><i style="--c:#3c5866"></i><i style="--c:#b5532c"></i></span>
-        <h3 class="h3">{materials[2].title}</h3><p>{materials[2].body}</p>
+        <h3 class="h3">{materials[2].title}</h3><p set:html={rich(materials[2].body)} />
       </article>
       <div class="sc sc--photo sc--p3"><Media tone="ember" label="Material: clay" photo="material-clay" ratio="1/1" parallax={false} showLabel={false} /></div>
-      <article class="sc sc--note sc--n3 spot" data-reveal><h3 class="h3">{materials[3].title}</h3><p>{materials[3].body}</p></article>
+      <article class="sc sc--note sc--n3 spot" data-reveal><h3 class="h3">{materials[3].title}</h3><p set:html={rich(materials[3].body)} /></article>
       <div class="sc sc--photo sc--p4"><Media tone="spruce" label="Material: iron and brass" photo="material-iron-and-brass" ratio="16/9" parallax={false} showLabel={false} /></div>
-      <article class="sc sc--note sc--n4 spot" data-reveal><h3 class="h3">{materials[4].title}</h3><p>{materials[4].body}</p></article>
+      <article class="sc sc--note sc--n4 spot" data-reveal><h3 class="h3">{materials[4].title}</h3><p set:html={rich(materials[4].body)} /></article>
     </div>
   </section>
 
@@ -322,7 +327,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     </div>
     <div class="atwork__text wrap">
       <h2 class="h2" data-split>Mondays at the long <em>table.</em></h2>
-      <p class="body" data-reveal>Every project in the studio crosses one table on Monday morning. Samples go down, drawings go up on the wall, and all five of us see every house, so whoever picks up when you call already knows yours.</p>
+      <p class="body" data-reveal>Every project in the studio crosses <strong class="hl">one table on Monday morning</strong>. Samples go down, drawings go up on the wall, and <strong class="hl">all five of us see every house</strong>, so whoever picks up when you call already knows yours.</p>
     </div>
   </section>
 
@@ -334,7 +339,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     <div class="quotes__stage">
       {testimonials.map((t, i) => (
         <figure class:list={['quote', i === 0 && 'is-active']} data-quote aria-hidden={i === 0 ? 'false' : 'true'}>
-          <blockquote class="h2 quote__text">“{t.text}”</blockquote>
+          <blockquote class="h2 quote__text"><Fragment set:html={`“${rich(t.text)}”`} /></blockquote>
           <figcaption class="quote__by"><span>{t.name}</span><span class="meta">{t.role}</span></figcaption>
         </figure>
       ))}
@@ -361,7 +366,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
         {faqs.map((f, i) => (
           <div class="ask__answer" role="tabpanel" id={`ask-p${i}`} aria-labelledby={`ask-t${i}`} hidden={i !== 0} data-ask-panel>
             <p class="ask__q">{f.q}</p>
-            <p class="ask__a">{f.a}</p>
+            <p class="ask__a" set:html={rich(f.a)} />
           </div>
         ))}
         <a class="svc__link ask__more" href={url('/services#questions')}>More on fees and timing <Icon name="arrowRight" size={16} /></a>
@@ -395,7 +400,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'sho
     <div class="closer__panel" data-closer>
       <span class="closer__glow" aria-hidden="true"></span>
       <h2 class="display closer__title" data-split>Have a house <PillImage photo="barn-at-dusk" tone="tide" /> in <em>mind?</em></h2>
-      <p class="closer__text">Tell us about it. We reply within two working days and visit anywhere in Maine.</p>
+      <p class="closer__text">Tell us about it. We reply <strong class="hl">within two working days</strong> and visit <strong class="hl">anywhere in Maine</strong>.</p>
       <a class="closer__orb" href={url('/contact')}>
         <span class="closer__orb-fill" aria-hidden="true"></span>
         <span class="closer__orb-label">{cta.contact}</span>

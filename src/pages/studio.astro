@@ -1,4 +1,5 @@
 ---
+import { rich } from '../lib/rich';
 import PillImage from '../components/PillImage.astro';
 import Marquee from '../components/Marquee.astro';
 import { marquees } from '../data/marquees';
@@ -61,7 +62,7 @@ import { cta } from '../data/site';
         <li class="member" data-reveal>
           <h3 class="member__name">{m.name}</h3>
           <p class="meta member__role">{m.role}</p>
-          <p class="member__bio">{m.bio}</p>
+          <p class="member__bio" set:html={rich(m.bio)} />
         </li>
       ))}
     </ul>

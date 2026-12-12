@@ -1,4 +1,5 @@
 ---
+import { rich, plain } from '../../lib/rich';
 import Base from '../../layouts/Base.astro';
 import Media from '../../components/Media.astro';
 import Button from '../../components/Button.astro';
@@ -10,7 +11,7 @@ export function getStaticPaths() {
 const { post, next } = Astro.props;
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 ---
-<Base title={post.title} description={post.excerpt} page="article">
+<Base title={post.title} description={plain(post.excerpt)} page="article">
   <header class="page-head wrap" data-page-intro>
     <p class="meta" data-intro-fade>{post.topic}, {fmt(post.date)}, {post.minutes} min read</p>
     <h1 class="display" data-intro-split>{post.title}</h1>
@@ -30,7 +31,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-US', { month: 'lon
       {post.body.map((b) => (
         <>
           {b.heading && <h2 data-reveal>{b.heading}</h2>}
-          <p data-reveal>{b.text}</p>
+          <p data-reveal set:html={rich(b.text)} />
         </>
       ))}
       <div data-reveal style="margin-top:2rem"><Button href={`/journal/${next.slug}`} variant="line" icon="arrowRight">Next: {next.title}</Button></div>

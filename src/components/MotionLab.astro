@@ -1,0 +1,116 @@
+---
+/**
+ * Motion & Interactive Mechanics: four items, each with a small live demo.
+ * - Scroll parallax, micro-interactions, kinetic type, cursor parallax.
+ * - All motion is transform/opacity, run by src/scripts/motion-lab.ts in one rAF loop that sleeps offscreen.
+ * - Under prefers-reduced-motion the demos stay still (the click states still change, instantly).
+ * - The custom cursor exists only inside its demo box; the rest of the site keeps the normal cursor.
+ */
+import '../styles/motion-lab.css';
+import Media from './Media.astro';
+import Icon from './Icon.astro';
+import { projects } from '../data/projects';
+import { url } from '../lib/url';
+
+const kinetic = [...'Light moves'];
+const rows = projects.slice(0, 3);
+---
+<section class="lab wrap" id="motion" data-lab aria-labelledby="lab-title">
+  <header class="lab__head">
+    <p class="eyebrow" data-reveal>Motion &amp; Interactive Mechanics</p>
+    <h2 class="h2" id="lab-title" data-split>How a page <em>moves</em></h2>
+    <p class="body" data-reveal>Four small mechanics that make a screen feel like <strong class="hl">a room you walk through</strong>. Each one is live below, so scroll, hover and click.</p>
+  </header>
+
+  <!-- 01 Scroll parallax -->
+  <article class="lab__item">
+    <div class="lab__text">
+      <span class="meta" data-reveal>01</span>
+      <h3 class="h3" data-reveal>Scroll Parallax</h3>
+      <p class="body" data-reveal>Background elements move at <strong class="hl">a slower speed</strong> than foreground elements as you scroll, creating <strong class="hl">an illusion of 3D depth</strong>.</p>
+      <p class="meta lab__hint" data-reveal>Scroll the page past the scene.</p>
+    </div>
+    <div class="lab__demo px" data-lab-px role="img" aria-label="A layered coast scene. The sun and far islands drift slowly, the near ridge and rocks move faster as you scroll.">
+      <div class="px__layer px__layer--sun" data-rel="0.3"><span class="px__sun"></span></div>
+      <svg class="px__layer px__layer--far" data-rel="0.45" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 L10 22 L18 28 L30 16 L42 27 L55 20 L68 29 L80 18 L92 26 L100 22 V100 H0 Z" /></svg>
+      <svg class="px__layer px__layer--mid" data-rel="0.7" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 L14 24 L26 31 L40 20 L58 32 L74 22 L88 30 L100 25 V100 H0 Z" /></svg>
+      <svg class="px__layer px__layer--near" data-rel="1.15" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 L12 33 L22 38 L36 30 L50 40 L66 32 L82 39 L100 31 V100 H0 Z" /></svg>
+      <ul class="px__legend meta" aria-hidden="true"><li>Sun 0.3×</li><li>Islands 0.45×</li><li>Ridge 0.7×</li><li>Rocks 1.15×</li></ul>
+    </div>
+  </article>
+
+  <!-- 02 Micro-interactions -->
+  <article class="lab__item lab__item--flip">
+    <div class="lab__text">
+      <span class="meta" data-reveal>02</span>
+      <h3 class="h3" data-reveal>Micro-interactions</h3>
+      <p class="body" data-reveal>Small, functional animations triggered by what you do: <strong class="hl">a button morphing on click</strong>, <strong class="hl">a heart pulsing when liked</strong>, <strong class="hl">a cursor expanding over a link</strong>.</p>
+      <p class="meta lab__hint" data-reveal>Press the button, like the room, then move over the project names.</p>
+    </div>
+    <div class="lab__demo mx">
+      <div class="mx__tile">
+        <button class="mx-btn" type="button" data-mx-morph>
+          <span class="mx-btn__label">Send enquiry</span>
+          <span class="mx-btn__spin" aria-hidden="true"></span>
+          <span class="mx-btn__ok" aria-hidden="true"><Icon name="check" size={22} /></span>
+        </button>
+        <span class="visually-hidden" role="status" data-mx-status></span>
+        <span class="meta">Button morph</span>
+      </div>
+      <div class="mx__tile">
+        <button class="mx-heart" type="button" aria-pressed="false" aria-label="Like this room" data-mx-heart>
+          <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><path d="M12 20.6s-7.6-4.7-9.4-9.4C1.4 8 3.2 4.8 6.4 4.8c2 0 3.5 1.1 4.3 2.5l1.3 2.1 1.3-2.1c.8-1.4 2.3-2.5 4.3-2.5 3.2 0 5 3.2 3.8 6.4-1.8 4.7-9.4 9.4-9.4 9.4Z" /></svg>
+          <span class="mx-heart__n" aria-hidden="true">128</span>
+        </button>
+        <span class="meta">Heart pulse</span>
+      </div>
+      <div class="mx__stage" data-mx-cursor>
+        <ul class="mx__links">
+          {rows.map((p) => (
+            <li><a href={url(`/work/${p.slug}`)}><span>{p.title}</span><span class="meta">{p.category}, {p.year}</span></a></li>
+          ))}
+        </ul>
+        <span class="mx__ring" aria-hidden="true"><span>Open</span></span>
+        <span class="meta mx__cap">Cursor, fine pointers only</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- 03 Kinetic typography -->
+  <article class="lab__item">
+    <div class="lab__text">
+      <span class="meta" data-reveal>03</span>
+      <h3 class="h3" data-reveal>Kinetic Typography</h3>
+      <p class="body" data-reveal>Moving, stretching or interactive text that reacts to <strong class="hl">scrolling</strong> and <strong class="hl">hovering</strong>. Letters grow heavier under your pointer, and lines slide and stretch with <strong class="hl">scroll speed</strong>.</p>
+      <p class="meta lab__hint" data-reveal>Hover the first line, then scroll quickly past the others.</p>
+    </div>
+    <div class="lab__demo kt" data-lab-kt>
+      <p class="kt__line kt__line--hover" aria-label="Light moves" data-kt-hover>
+        {kinetic.map((c) => c === ' ' ? <span class="kt__sp" aria-hidden="true"> </span> : <span class="kt__c" data-c={c} aria-hidden="true"><span>{c}</span></span>)}
+      </p>
+      <p class="kt__line kt__line--a" data-kt-slide="1">slow in winter</p>
+      <p class="kt__line kt__line--b" data-kt-slide="-1">low and long</p>
+    </div>
+  </article>
+
+  <!-- 04 Cursor parallax -->
+  <article class="lab__item lab__item--flip">
+    <div class="lab__text">
+      <span class="meta" data-reveal>04</span>
+      <h3 class="h3" data-reveal>Mouse-Tracking Pan</h3>
+      <p class="body" data-reveal>Also called cursor parallax: elements that <strong class="hl">shift, tilt or pan subtly</strong> in response to <strong class="hl">the cursor&rsquo;s coordinates</strong>, each layer by its own depth.</p>
+      <p class="meta lab__hint" data-reveal>Move your pointer across the scene. On touch screens it sways on its own.</p>
+    </div>
+    <div class="lab__demo cp" data-lab-cp>
+      <div class="cp__scene" data-cp-scene>
+        <div class="cp__layer cp__layer--back" data-depth="0.3"><Media tone="fog" label="Window bench over Casco Bay" photo="window-bench-over-casco-bay" ratio="4/3" reveal={false} parallax={false} showLabel={false} /></div>
+        <div class="cp__layer cp__layer--disc" data-depth="0.7" aria-hidden="true"></div>
+        <div class="cp__layer cp__layer--mid" data-depth="1"><Media tone="ember" label="Material: clay" photo="material-clay" ratio="1/1" reveal={false} parallax={false} showLabel={false} /></div>
+        <div class="cp__layer cp__layer--tag" data-depth="1.6" aria-hidden="true"><span class="meta">North light</span></div>
+      </div>
+    </div>
+  </article>
+</section>
+<script>
+  import '../scripts/motion-lab.ts';
+</script>
