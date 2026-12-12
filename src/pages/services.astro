@@ -1,4 +1,5 @@
 ---
+import { rich } from '../lib/rich';
 import PillImage from '../components/PillImage.astro';
 import Marquee from '../components/Marquee.astro';
 import { marquees } from '../data/marquees';
@@ -21,7 +22,7 @@ import { cta } from '../data/site';
         <div class="svc-row__text">
           <h2 class="h2" data-split>{s.title}</h2>
           <p class="lede" data-reveal>{s.short}</p>
-          <p class="body" data-reveal>{s.body}</p>
+          <p class="body" data-reveal set:html={rich(s.body)} />
           <ul class="svc-row__includes">
             {s.includes.map((x) => <li data-reveal><Icon name="check" size={16} />{x}</li>)}
           </ul>
@@ -44,7 +45,7 @@ import { cta } from '../data/site';
         <div class="tstep">
           <span class="tstep__dot">{String(i + 1).padStart(2, '0')}</span>
           <h3>{p.title}</h3>
-          <p>{p.body}</p>
+          <p set:html={rich(p.body)} />
           <p class="meta">{p.time}</p>
         </div>
       ))}
@@ -80,7 +81,7 @@ import { cta } from '../data/site';
           <button class="faq__q" type="button" aria-expanded="false" aria-controls={`faq-${i}`}>
             <span>{f.q}</span><span class="faq__icon" aria-hidden="true"></span>
           </button>
-          <div class="faq__a" id={`faq-${i}`}><div><p>{f.a}</p></div></div>
+          <div class="faq__a" id={`faq-${i}`}><div><p set:html={rich(f.a)} /></div></div>
         </div>
       ))}
     </div>

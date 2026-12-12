@@ -47,15 +47,15 @@ export const projects: Project[] = [
     chapters: [
       {
         heading: 'Keeping the center',
-        body: 'Saltboxes are built around a central chimney. Rather than remove it, we wrapped it in a limewashed plaster that changes color through the day and built the new stair around it.',
+        body: 'Saltboxes are built around a central chimney. **Rather than remove it**, we wrapped it in a limewashed plaster that changes color through the day and built the new stair around it.',
       },
       {
         heading: 'A kitchen that faces the water',
-        body: 'The kitchen moved from the dark north side to the full depth of the house. A single run of white oak cabinetry ends at a window seat over the harbor.',
+        body: '**The kitchen moved from the dark north side** to the full depth of the house. A single run of white oak cabinetry ends at a window seat over the harbor.',
       },
       {
         heading: 'Winter rooms',
-        body: 'Upstairs, the bedrooms stay small and warm. Wool curtains from a Sanford mill, deep sills and a low reading light at every bed.',
+        body: 'Upstairs, **the bedrooms stay small and warm.** Wool curtains from a Sanford mill, deep sills and a low reading light at every bed.',
       },
     ],
     palette: [
@@ -65,7 +65,7 @@ export const projects: Project[] = [
       { name: 'Spruce', hex: '#24443A' },
     ],
     quote: {
-      text: 'We can see the boats from the stove now. The house still feels like the one we fell for.',
+      text: 'We can see **the boats from the stove** now. The house still feels like **the one we fell for.**',
       name: 'Claire and Tom Whitcomb',
       role: 'Homeowners, Camden',
     },
@@ -114,7 +114,7 @@ export const projects: Project[] = [
       { name: 'Ember', hex: '#B5532C' },
     ],
     quote: {
-      text: 'Our guests photograph the hallways. Nobody photographs hallways.',
+      text: 'Our guests **photograph the hallways**. Nobody photographs hallways.',
       name: 'Imogen Barrows',
       role: 'Owner, The Alder Inn',
     },
@@ -163,7 +163,7 @@ export const projects: Project[] = [
       { name: 'Wool', hex: '#D9D4C7' },
     ],
     quote: {
-      text: 'We used to close it up in October. Now the kids beg to go up in February.',
+      text: 'We used to close it up in October. Now **the kids beg to go up in February.**',
       name: 'Dana Okafor',
       role: 'Homeowner, Rangeley',
     },
@@ -208,7 +208,7 @@ export const projects: Project[] = [
       { name: 'Rust', hex: '#A4532F' },
     ],
     quote: {
-      text: 'It feels like the house has always been here.',
+      text: 'It feels like **the house has always been here.**',
       name: 'Priya and Sam Lindqvist',
       role: 'Homeowners, Cape Elizabeth',
     },
@@ -252,7 +252,7 @@ export const projects: Project[] = [
       { name: 'Buoy', hex: '#CF5B2A' },
     ],
     quote: {
-      text: 'It is the smallest place I have lived and the first one that never feels cluttered.',
+      text: 'It is **the smallest place I have lived** and the first one that never feels cluttered.',
       name: 'Hollis Grant',
       role: 'Homeowner, Portland',
     },
@@ -296,7 +296,7 @@ export const projects: Project[] = [
       { name: 'Soot', hex: '#262423' },
     ],
     quote: {
-      text: 'The line moves twice as fast and people actually stay to eat.',
+      text: 'The line **moves twice as fast** and people actually stay to eat.',
       name: 'Mateo Ruiz',
       role: 'Head baker, Harbor Rye',
     },
@@ -340,7 +340,7 @@ export const projects: Project[] = [
       { name: 'Kiln white', hex: '#E9E8E3' },
     ],
     quote: {
-      text: 'I throw better pots in this light. I am not joking.',
+      text: '**I throw better pots in this light.** I am not joking.',
       name: 'Ruth Achterberg',
       role: 'Ceramicist, Blue Hill',
     },
@@ -384,7 +384,7 @@ export const projects: Project[] = [
       { name: 'Brass', hex: '#A88A55' },
     ],
     quote: {
-      text: 'We stepped off the ferry and the kettle was on.',
+      text: 'We stepped off the ferry and **the kettle was on.**',
       name: 'Gwen Pelletier',
       role: 'Homeowner, Peaks Island',
     },
@@ -416,7 +416,7 @@ export const showcase: Record<string, Showcase> = {
       { year: '1908', text: 'Built as a two-room summer camp for a Portland ferry captain, with a porch facing Whitehead Passage.' },
       { year: '1956', text: 'A kitchen wing and a sleeping porch were added. The porch was later closed in with storm windows.' },
       { year: '2014', text: 'Gwen Pelletier inherited the cottage, full of sixty years of mismatched furniture and very little light.' },
-      { year: '2015', text: 'Northlight’s first commission. Planned over a winter, delivered on one ferry and installed in four days.' },
+      { year: '2015', text: 'Northlight’s **first commission**. Planned over a winter, delivered on one ferry and **installed in four days**.' },
     ],
     before: {
       label: 'Living room',

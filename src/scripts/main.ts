@@ -621,7 +621,21 @@ function manifesto() {
   if (!el) return;
   const words = (el.textContent || '').trim().split(/\s+/);
   el.setAttribute('aria-label', words.join(' '));
-  el.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+  // Keep the highlighted phrases (<strong class="hl">): each of their words gets the highlight too
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const parts: { t: string; hl: boolean }[] = [];
+  let spaced = true; // did the previous node end with a space?
+  el.childNodes.forEach((n) => {
+    const hl = n instanceof HTMLElement && n.classList.contains('hl');
+    const text = n.textContent || '';
+    text.trim().split(/\s+/).filter(Boolean).forEach((w, i) => {
+      // Punctuation that touches the previous node (a comma after a highlight) stays on the same word
+      if (i === 0 && parts.length && !spaced && !/^\s/.test(text)) parts[parts.length - 1].t += w;
+      else parts.push({ t: w, hl });
+    });
+    spaced = /\s$/.test(text);
+  });
+  el.innerHTML = parts.map((w) => `<span class="w${w.hl ? ' hl' : ''}" aria-hidden="true">${esc(w.t)}</span>`).join(' ');
   if (reduced) return;
   gsap.to($$('.w', el), {
     opacity: 1, stagger: 0.05, ease: 'none',
